@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMS Magang — SMK Wahana Karya Surabaya</title>
+<meta name="description" content="LMS Magang SMK Wahana Karya Surabaya: materi, kuis, jurnal harian, absensi GPS, laporan mingguan, dan penilaian magang siswa.">
+<style>
+:root{
+  --bg:#0c0d0f; --panel:#15171a; --panel2:#1c1f24; --line:#2b2f36;
+  --text:#f3f4f6; --muted:#a7adb8; --orange:#f97316; --orange2:#ea580c;
+  --yellow:#facc15; --green:#22c55e; --red:#ef4444; --blue:#38bdf8;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--yellow)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#101216;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
+label{display:block;font-size:.86rem;color:var(--muted);margin:0 0 5px;font-weight:600}
+.hazard{height:10px;background:repeating-linear-gradient(45deg,var(--yellow) 0 16px,#111 16px 32px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:50;background:rgba(12,13,15,.96);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,var(--orange),var(--yellow));display:grid;place-items:center;font-weight:900;color:#111;font-size:1.05rem;flex:none}
+.brand h1{font-size:1.12rem;margin:0;line-height:1.2}
+.brand p{margin:0;color:var(--muted);font-size:.82rem}
+.spacer{flex:1}
+.userbox{text-align:right;font-size:.85rem}
+.userbox b{display:block}
+.userbox span{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 15px;border-radius:10px;font-weight:700;text-decoration:none}
+.btn:hover{border-color:var(--orange)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#161006}
+.btn.primary:hover{background:var(--yellow);border-color:var(--yellow)}
+.btn.danger{background:#2a1215;border-color:#7f1d1d;color:#fca5a5}
+.btn.small{padding:6px 10px;font-size:.85rem;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.banner{margin:16px 0 0;padding:12px 16px;border-radius:12px;border:1px solid #854d0e;background:#241a05;color:#fde68a;font-weight:600}
+.banner.online{border-color:#14532d;background:#071a0e;color:#bbf7d0}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 4px}
+nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 16px;border-radius:999px;font-weight:700}
+nav.tabs button.active{background:var(--orange);border-color:var(--orange);color:#161006}
+main{padding:18px 0 60px}
+.grid{display:grid;gap:16px}
+.grid.cards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h2,.card h3{margin:0 0 10px}
+.card h2{font-size:1.25rem}
+.stat{font-size:2rem;font-weight:900;color:var(--yellow);line-height:1.1}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:800;background:#2a1a08;color:var(--yellow);border:1px solid #854d0e;vertical-align:middle}
+.badge.green{background:#071a0e;color:#86efac;border-color:#14532d}
+.badge.gray{background:var(--panel2);color:var(--muted);border-color:var(--line)}
+form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.field{margin-bottom:14px}
+.list{display:grid;gap:12px}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.item h3{margin:0 0 6px;font-size:1.02rem}
+.item .meta{color:var(--muted);font-size:.83rem;margin-bottom:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--yellow);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.authbox{max-width:520px;margin:34px auto}
+.authbox .card{padding:26px}
+.demo-grid{display:grid;gap:10px;margin-top:14px}
+.demo-grid button{padding:14px;text-align:left}
+.demo-grid b{display:block;font-size:1rem}
+.demo-grid span{color:var(--muted);font-size:.85rem;font-weight:400}
+.progress{height:10px;background:#262a30;border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.soal-block{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:#101216}
+.pilihan label{display:flex;gap:9px;align-items:flex-start;color:var(--text);font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.pilihan input{width:auto;margin-top:4px}
+img.foto{max-width:100%;max-height:320px;border-radius:12px;border:1px solid var(--line);margin-top:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;border:1px solid var(--orange);padding:12px 20px;border-radius:12px;font-weight:700;z-index:200;transition:transform .25s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.error{border-color:var(--red)}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:.85rem}
+.hidden{display:none!important}
+#printArea{display:none}
+@media (max-width:640px){
+  .brand h1{font-size:1rem}
+  .userbox{display:none}
+  nav.tabs button{flex:1 1 30%;padding:9px 6px;font-size:.88rem}
+  .card{padding:14px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  header.top,nav.tabs,main,footer,#toast,.banner{display:none!important}
+  #printArea{display:block;padding:10px}
+  #printArea h1{font-size:18px;margin:0 0 4px}
+  #printArea p{margin:0 0 14px;color:#333}
+  #printArea table{font-size:12px}
+  #printArea th,#printArea td{border:1px solid #999;padding:6px;color:#000}
+  #printArea th{background:#eee}
+}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<header class="top">
+  <div class="wrap topbar">
+    <div class="logo" aria-hidden="true">LM</div>
+    <div class="brand">
+      <h1>LMS Magang</h1>
+      <p>SMK Wahana Karya Surabaya &middot; Multimedia &amp; Teknik Pemesinan</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="userbox hidden" id="userBox">
+      <b id="userName"></b>
+      <span id="userRole"></span>
+    </div>
+    <button type="button" class="btn danger hidden" id="btnLogout">Keluar</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="modeBanner"></div>
+  <nav class="tabs hidden" id="tabNav" aria-label="Navigasi utama"></nav>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<footer>
+  <div class="wrap">LMS Magang SMK Wahana Karya Surabaya — materi, kuis, jurnal harian, absensi GPS, laporan mingguan, dan penilaian magang siswa.</div>
+</footer>
+<div class="hazard"></div>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ============ Konfigurasi & state ============ */
+const CFG = window.LMS_CONFIG || { supabaseUrl: "", supabaseAnonKey: "" };
+const ONLINE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const BASE = (CFG.supabaseUrl || "").replace(/\/+$/, "");
+const DEMO_KEY = "lms_magang_demo_v1";
+const DEMO_USER_KEY = "lms_magang_demo_user";
+const SESSION_KEY = "lms_magang_session";
+const JURUSAN = ["Multimedia", "Teknik Pemesinan"];
+
+let me = null;              // profil pengguna yang sedang masuk
+let session = null;         // sesi online {access_token, refresh_token, user}
+let DB = emptyDB();
+let currentTab = "dashboard";
+let editingMateriId = null;
+let takingKuisId = null;
+let lastKuisResult = null;
+let gpsPos = null;
+let jurnalFoto = null;      // {dataUrl} hasil kompres foto jurnal
+let rekapKelas = "";
+
+function emptyDB() {
+  return { profiles: [], kelas: [], materi: [], materi_selesai: [], jurnal: [],
+           absensi: [], laporan: [], kuis: [], soal: [], hasil_kuis: [], penilaian: [] };
+}
+const TABLE = { laporan: "laporan_mingguan" };
+function tableName(coll) { return TABLE[coll] || coll; }
+
+/* ============ Util ============ */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function uid() { return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9); }
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function nowTime() {
+  const d = new Date();
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+}
+function fmtTanggal(iso) {
+  if (!iso) return "-";
+  const d = new Date(String(iso).slice(0, 10) + "T00:00:00");
+  return isNaN(d) ? esc(iso) : d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+let toastTimer = null;
+function toast(msg, isError) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show" + (isError ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ""; }, 3400);
+}
+function roleLabel(r) { return { admin: "Admin", guru: "Guru", siswa: "Siswa" }[r] || r || "-"; }
+function profileName(id) {
+  const p = DB.profiles.find(x => x.id === id);
+  return p ? (p.nama || p.email || "-") : "-";
+}
+function filterSiswaRows(rows) {
+  if (!me || me.role !== "guru" || !me.kelas) return rows;
+  const ids = new Set(DB.profiles.filter(x => x.role === "siswa" && x.kelas === me.kelas).map(x => x.id));
+  return rows.filter(r => ids.has(r.siswa_id));
+}
+function siswaList() {
+  let list = DB.profiles.filter(p => p.role === "siswa");
+  if (me && me.role === "guru" && me.kelas) list = list.filter(p => p.kelas === me.kelas);
+  return list.sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+}
+function kelasOptions(selected, includeAll) {
+  let h = includeAll ? '<option value="">Semua kelas</option>' : "";
+  const names = [...new Set(DB.kelas.map(k => k.nama).concat(DB.profiles.map(p => p.kelas).filter(Boolean)))].sort();
+  h += names.map(n => '<option value="' + esc(n) + '"' + (n === selected ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+  if (selected && !names.includes(selected)) h += '<option value="' + esc(selected) + '" selected>' + esc(selected) + "</option>";
+  return h;
+}
+function jurusanOptions(selected, includeAll) {
+  let h = includeAll ? '<option value="">Semua jurusan</option>' : "";
+  h += JURUSAN.map(j => '<option value="' + esc(j) + '"' + (j === selected ? " selected" : "") + ">" + esc(j) + "</option>").join("");
+  return h;
+}
+
+/* ============ Data demo (CONTOH) ============ */
+function seedDemo() {
+  const kMM = "XI Multimedia (CONTOH)", kTP = "XI Teknik Pemesinan (CONTOH)";
+  const now = new Date().toISOString();
+  return {
+    profiles: [
+      { id: "admin-demo", email: "admin-contoh@demo.local", nama: "Admin Contoh", role: "admin", kelas: "", jurusan: "" },
+      { id: "guru-demo", email: "guru-contoh@demo.local", nama: "Guru Contoh", role: "guru", kelas: kMM, jurusan: "Multimedia" },
+      { id: "siswa-demo-1", email: "siswa1-contoh@demo.local", nama: "Siswa Contoh 1", role: "siswa", kelas: kMM, jurusan: "Multimedia" },
+      { id: "siswa-demo-2", email: "siswa2-contoh@demo.local", nama: "Siswa Contoh 2", role: "siswa", kelas: kMM, jurusan: "Multimedia" },
+      { id: "siswa-demo-3", email: "siswa3-contoh@demo.local", nama: "Siswa Contoh 3", role: "siswa", kelas: kTP, jurusan: "Teknik Pemesinan" }
+    ],
+    kelas: [
+      { id: "kelas-demo-1", nama: kMM, jurusan: "Multimedia" },
+      { id: "kelas-demo-2", nama: kTP, jurusan: "Teknik Pemesinan" }
+    ],
+    materi: [
+      { id: "materi-demo-1", judul: "[CONTOH] Keselamatan Kerja di Tempat Magang",
+        isi: "Ini materi CONTOH untuk mode demo.\n\n1. Gunakan APD sesuai area kerja.\n2. Patuhi rambu dan instruksi pembimbing lapangan.\n3. Laporkan kondisi tidak aman kepada guru pembimbing.",
+        link: "", kelas: kMM, jurusan: "Multimedia", guru_id: "guru-demo", created_at: now },
+      { id: "materi-demo-2", judul: "[CONTOH] Dasar Pengoperasian Mesin Bubut",
+        isi: "Ini materi CONTOH untuk mode demo.\n\nPelajari bagian-bagian mesin bubut, cara memasang benda kerja, dan prosedur menyalakan mesin dengan aman sebelum praktik.",
+        link: "", kelas: kTP, jurusan: "Teknik Pemesinan", guru_id: "guru-demo", created_at: now }
+    ],
+    materi_selesai: [ { siswa_id: "siswa-demo-1", materi_id: "materi-demo-1", created_at: now } ],
+    jurnal: [
+      { id: "jurnal-demo-1", siswa_id: "siswa-demo-1", tanggal: todayISO(),
+        kegiatan: "[CONTOH] Membantu dokumentasi kegiatan dan menyunting foto produk.",
+        kendala: "[CONTOH] Tidak ada kendala berarti.", foto_path: "", created_at: now }
+    ],
+    absensi: [
+      { id: "absensi-demo-1", siswa_id: "siswa-demo-1", tanggal: todayISO(),
+        jam_masuk: "07:30:00", jam_pulang: "", lat: null, lng: null, akurasi: null, created_at: now }
+    ],
+    laporan: [
+      { id: "laporan-demo-1", siswa_id: "siswa-demo-1", minggu: "Minggu 1 (CONTOH)",
+        ringkasan: "[CONTOH] Pengenalan lingkungan kerja dan tugas dasar.",
+        capaian: "[CONTOH] Mampu menyelesaikan tugas dokumentasi harian.", created_at: now }
+    ],
+    kuis: [
+      { id: "kuis-demo-1", judul: "[CONTOH] Kuis Keselamatan Kerja", kelas: kMM,
+        jurusan: "Multimedia", guru_id: "guru-demo", materi_id: "materi-demo-1", created_at: now }
+    ],
+    soal: [
+      { id: "soal-demo-1", kuis_id: "kuis-demo-1", pertanyaan: "[CONTOH] Apa yang wajib dipakai di area kerja berisiko?",
+        pilihan: ["APD sesuai area kerja", "Sandal jepit", "Pakaian bebas tanpa aturan", "Tidak perlu apa-apa"], jawaban: 0 },
+      { id: "soal-demo-2", kuis_id: "kuis-demo-1", pertanyaan: "[CONTOH] Jika menemukan kondisi tidak aman, tindakan yang benar adalah…",
+        pilihan: ["Diam saja", "Melapor ke pembimbing", "Memperbaiki sendiri tanpa izin", "Pulang lebih awal"], jawaban: 1 }
+    ],
+    hasil_kuis: [],
+    penilaian: []
+  };
+}
+function demoLoad() {
+  try {
+    const raw = localStorage.getItem(DEMO_KEY);
+    if (raw) { DB = Object.assign(emptyDB(), JSON.parse(raw)); return; }
+  } catch (e) { /* abaikan */ }
+  DB = seedDemo();
+  demoSave();
+}
+function demoSave() {
+  try { localStorage.setItem(DEMO_KEY, JSON.stringify(DB)); }
+  catch (e) { toast("Penyimpanan lokal penuh. Hapus foto jurnal demo yang besar.", true); }
+}
+
+/* ============ API online (REST) ============ */
+function authHeaders(extra) {
+  const h = { "apikey": CFG.supabaseAnonKey, "Content-Type": "application/json" };
+  h["Authorization"] = "Bearer " + (session && session.access_token ? session.access_token : CFG.supabaseAnonKey);
+  return Object.assign(h, extra || {});
+}
+async function api(path, opts) {
+  opts = opts || {};
+  const res = await fetch(BASE + path, {
+    method: opts.method || "GET",
+    headers: authHeaders(opts.headers),
+    body: opts.body == null ? undefined : (typeof opts.body === "string" || opts.body instanceof Blob ? opts.body : JSON.stringify(opts.body))
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) {
+    const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ("Permintaan gagal (" + res.status + ")");
+    throw new Error(msg);
+  }
+  return data;
+}
+async function loadOnline() {
+  const colls = ["profiles", "kelas", "materi", "materi_selesai", "jurnal", "absensi",
+                 "laporan", "kuis", "soal", "hasil_kuis", "penilaian"];
+  const results = await Promise.all(colls.map(c =>
+    api("/rest/v1/" + tableName(c) + "?select=*&order=created_at.desc").catch(() => [])));
+  DB = emptyDB();
+  colls.forEach((c, i) => { DB[c] = Array.isArray(results[i]) ? results[i] : []; });
+}
+async function dbInsert(coll, row) {
+  if (!ONLINE) {
+    const r = Object.assign({ id: uid(), created_at: new Date().toISOString() }, row);
+    DB[coll].unshift(r); demoSave(); return r;
+  }
+  const payload = Object.assign({}, row);
+  delete payload.id;
+  const data = await api("/rest/v1/" + tableName(coll), {
+    method: "POST", headers: { "Prefer": "return=representation" }, body: payload
+  });
+  const r = Array.isArray(data) ? data[0] : data;
+  DB[coll].unshift(r);
+  return r;
+}
+async function dbUpdate(coll, id, patch) {
+  if (!ONLINE) {
+    const r = DB[coll].find(x => x.id === id);
+    if (r) Object.assign(r, patch);
+    demoSave(); return r;
+  }
+  const data = await api("/rest/v1/" + tableName(coll) + "?id=eq." + encodeURIComponent(id), {
+    method: "PATCH", headers: { "Prefer": "return=representation" }, body: patch
+  });
+  const r = Array.isArray(data) ? data[0] : data;
+  const i = DB[coll].findIndex(x => x.id === id);
+  if (i >= 0 && r) DB[coll][i] = r;
+  return r;
+}
+async function dbDelete(coll, id) {
+  if (!ONLINE) {
+    DB[coll] = DB[coll].filter(x => x.id !== id);
+    if (coll === "kuis") DB.soal = DB.soal.filter(s => s.kuis_id !== id);
+    demoSave(); return;
+  }
+  await api("/rest/v1/" + tableName(coll) + "?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+  DB[coll] = DB[coll].filter(x => x.id !== id);
+  if (coll === "kuis") DB.soal = DB.soal.filter(s => s.kuis_id !== id);
+}
+async function setMateriSelesai(materiId, selesai) {
+  if (!ONLINE) {
+    if (selesai) DB.materi_selesai.push({ siswa_id: me.id, materi_id: materiId, created_at: new Date().toISOString() });
+    else DB.materi_selesai = DB.materi_selesai.filter(x => !(x.siswa_id === me.id && x.materi_id === materiId));
+    demoSave(); return;
+  }
+  if (selesai) {
+    await api("/rest/v1/materi_selesai", { method: "POST", body: { siswa_id: me.id, materi_id: materiId } });
+    DB.materi_selesai.push({ siswa_id: me.id, materi_id: materiId });
+  } else {
+    await api("/rest/v1/materi_selesai?siswa_id=eq." + encodeURIComponent(me.id) +
+              "&materi_id=eq." + encodeURIComponent(materiId), { method: "DELETE" });
+    DB.materi_selesai = DB.materi_selesai.filter(x => !(x.siswa_id === me.id && x.materi_id === materiId));
+  }
+}
+function isMateriSelesai(materiId, siswaId) {
+  return DB.materi_selesai.some(x => x.materi_id === materiId && x.siswa_id === (siswaId || me.id));
+}
+
+/* ============ Autentikasi ============ */
+function saveSession() {
+  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else localStorage.removeItem(SESSION_KEY);
+}
+async function fetchMyProfile(userId) {
+  const rows = await api("/rest/v1/profiles?select=*&id=eq." + encodeURIComponent(userId));
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
+}
+async function loginOnline(email, password) {
+  const data = await api("/auth/v1/token?grant_type=password", {
+    method: "POST", body: { email: email, password: password }
+  });
+  session = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
+  saveSession();
+  me = await fetchMyProfile(data.user.id);
+  if (!me) throw new Error("Profil belum dibuat. Hubungi admin untuk melengkapi profil Anda.");
+  await loadOnline();
+  const mine = DB.profiles.find(p => p.id === me.id);
+  if (mine) me = mine;
+}
+async function restoreOnline() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return false;
+    session = JSON.parse(raw);
+    const user = await api("/auth/v1/user");
+    me = await fetchMyProfile(user.id);
+    if (!me) return false;
+    await loadOnline();
+    const mine = DB.profiles.find(p => p.id === me.id);
+    if (mine) me = mine;
+    return true;
+  } catch (e) {
+    session = null; me = null; saveSession();
+    return false;
+  }
+}
+async function logout() {
+  if (ONLINE && session) {
+    try { await api("/auth/v1/logout", { method: "POST" }); } catch (e) { /* tetap keluar lokal */ }
+    session = null; saveSession();
+  } else {
+    localStorage.removeItem(DEMO_USER_KEY);
+  }
+  me = null; currentTab = "dashboard"; takingKuisId = null;
+  renderAuth();
+  toast("Anda sudah keluar.");
+}
+function loginDemo(role) {
+  demoLoad();
+  me = DB.profiles.find(p => p.role === role) || DB.profiles[0];
+  localStorage.setItem(DEMO_USER_KEY, me.id);
+  currentTab = "dashboard";
+  renderApp();
+  toast("Masuk sebagai " + me.nama + " (Mode Demo).");
+}
+
+/* ============ Kerangka tampilan ============ */
+const app = document.getElementById("app");
+function setHeader() {
+  const box = document.getElementById("userBox");
+  const btn = document.getElementById("btnLogout");
+  if (me) {
+    box.classList.remove("hidden"); btn.classList.remove("hidden");
+    document.getElementById("userName").textContent = me.nama || me.email || "-";
+    document.getElementById("userRole").textContent =
+      roleLabel(me.role) + (me.kelas ? " · " + me.kelas : "") + (me.jurusan ? " · " + me.jurusan : "");
+  } else {
+    box.classList.add("hidden"); btn.classList.add("hidden");
+  }
+  const banner = document.getElementById("modeBanner");
+  if (!ONLINE) {
+    banner.innerHTML = '<div class="banner">Mode Demo — data CONTOH tersimpan hanya di perangkat ini (localStorage). Isi config.js untuk memakai mode online.</div>';
+  } else if (me) {
+    banner.innerHTML = '<div class="banner online">Mode Online — data tersimpan di server dan hanya bisa diakses sesuai peran Anda.</div>';
+  } else {
+    banner.innerHTML = "";
+  }
+}
+function tabsForRole() {
+  if (!me) return [];
+  const base = [["dashboard", "Dashboard"], ["materi", "Materi"], ["kuis", "Kuis"]];
+  if (me.role === "siswa") return base.concat([["jurnal", "Jurnal"], ["absensi", "Absensi"], ["laporan", "Laporan"]]);
+  const guruTabs = base.concat([["jurnal", "Jurnal Siswa"], ["absensi", "Absensi"], ["laporan", "Laporan"],
+                                ["penilaian", "Penilaian"], ["rekap", "Rekap"]]);
+  if (me.role === "admin") return guruTabs.concat([["admin", "Admin"]]);
+  return guruTabs;
+}
+function renderTabs() {
+  const nav = document.getElementById("tabNav");
+  const tabs = tabsForRole();
+  if (!me || !tabs.length) { nav.classList.add("hidden"); nav.innerHTML = ""; return; }
+  if (!tabs.some(t => t[0] === currentTab)) currentTab = "dashboard";
+  nav.classList.remove("hidden");
+  nav.innerHTML = tabs.map(t =>
+    '<button type="button" data-tab="' + t[0] + '"' + (t[0] === currentTab ? ' class="active"' : "") + ">" + t[1] + "</button>").join("");
+  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    currentTab = b.dataset.tab; takingKuisId = null; lastKuisResult = null; renderApp();
+  }));
+}
+function renderApp() {
+  setHeader(); renderTabs();
+  const views = { dashboard: viewDashboard, materi: viewMateri, kuis: viewKuis, jurnal: viewJurnal,
+                  absensi: viewAbsensi, laporan: viewLaporan, penilaian: viewPenilaian,
+                  rekap: viewRekap, admin: viewAdmin };
+  (views[currentTab] || viewDashboard)();
+  window.scrollTo({ top: 0 });
+}
+function renderAuth() {
+  setHeader(); renderTabs();
+  if (ONLINE) {
+    app.innerHTML =
+      '<div class="authbox"><div class="card">' +
+      "<h2>Masuk LMS Magang</h2>" +
+      '<p class="muted">Masuk dengan email dan password yang diberikan admin sekolah.</p>' +
+      '<form id="formLogin">' +
+      '<div class="field"><label for="loginEmail">Email</label>' +
+      '<input id="loginEmail" type="email" required autocomplete="username" placeholder="nama@sekolah.sch.id"></div>' +
+      '<div class="field"><label for="loginPassword">Password</label>' +
+      '<input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password Anda"></div>' +
+      '<button class="btn primary" type="submit" style="width:100%">Masuk</button>' +
+      '<p class="small muted" style="margin-top:12px">Lupa password atau belum punya akun? Hubungi admin. Akun dibuat oleh admin melalui undangan email.</p>' +
+      "</form></div></div>";
+    document.getElementById("formLogin").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const btn = ev.target.querySelector("button[type=submit]");
+      btn.disabled = true; btn.textContent = "Memproses…";
+      try {
+        await loginOnline(document.getElementById("loginEmail").value.trim(),
+                          document.getElementById("loginPassword").value);
+        currentTab = "dashboard"; renderApp();
+        toast("Selamat datang, " + (me.nama || me.email) + ".");
+      } catch (e) {
+        toast("Gagal masuk: " + e.message, true);
+        btn.disabled = false; btn.textContent = "Masuk";
+      }
+    });
+  } else {
+    app.innerHTML =
+      '<div class="authbox"><div class="card">' +
+      "<h2>Masuk Mode Demo</h2>" +
+      '<p class="muted">Mode online belum diatur (config.js masih kosong). Pilih peran demo untuk mencoba semua fitur. Semua data adalah <b>CONTOH</b> dan tersimpan hanya di perangkat ini.</p>' +
+      '<div class="demo-grid">' +
+      '<button type="button" class="btn" data-demo="admin"><span><b>Masuk sebagai Admin Contoh</b><span>Kelola user contoh dan kelas contoh</span></span></button>' +
+      '<button type="button" class="btn" data-demo="guru"><span><b>Masuk sebagai Guru Contoh</b><span>Buat materi, kuis, penilaian, dan rekap</span></span></button>' +
+      '<button type="button" class="btn" data-demo="siswa"><span><b>Masuk sebagai Siswa Contoh 1</b><span>Baca materi, jurnal, absensi GPS, laporan, kuis</span></span></button>' +
+      "</div></div></div>";
+    app.querySelectorAll("[data-demo]").forEach(b =>
+      b.addEventListener("click", () => loginDemo(b.dataset.demo)));
+  }
+}
+function renderRecovery(accessToken) {
+  me = null; setHeader(); renderTabs();
+  app.innerHTML =
+    '<div class="authbox"><div class="card">' +
+    "<h2>Buat Password Baru</h2>" +
+    '<p class="muted">Anda membuka tautan pemulihan/undangan. Buat password baru untuk akun Anda, lalu masuk kembali.</p>' +
+    '<form id="formRecovery">' +
+    '<div class="field"><label for="newPassword">Password baru (minimal 8 karakter)</label>' +
+    '<input id="newPassword" type="password" required minlength="8" autocomplete="new-password"></div>' +
+    '<div class="field"><label for="newPassword2">Ulangi password baru</label>' +
+    '<input id="newPassword2" type="password" required minlength="8" autocomplete="new-password"></div>' +
+    '<button class="btn primary" type="submit" style="width:100%">Simpan Password Baru</button>' +
+    "</form></div></div>";
+  document.getElementById("formRecovery").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const p1 = document.getElementById("newPassword").value;
+    const p2 = document.getElementById("newPassword2").value;
+    if (p1 !== p2) { toast("Password baru dan ulangannya tidak sama.", true); return; }
+    const btn = ev.target.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    try {
+      const res = await fetch(BASE + "/auth/v1/user", {
+        method: "PUT",
+        headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + accessToken,
+                   "Content-Type": "application/json" },
+        body: JSON.stringify({ password: p1 })
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.message || d.msg || ("Gagal (" + res.status + ")"));
+      }
+      history.replaceState(null, "", location.pathname + location.search);
+      toast("Password baru tersimpan. Silakan masuk.");
+      renderAuth();
+    } catch (e) {
+      toast("Gagal menyimpan password: " + e.message, true);
+      btn.disabled = false; btn.textContent = "Simpan Password Baru";
+    }
+  });
+}
+
+/* ============ Dashboard ============ */
+function materiUntukSaya() {
+  if (me.role !== "siswa") return DB.materi;
+  return DB.materi.filter(m =>
+    (!m.kelas || m.kelas === me.kelas) && (!m.jurusan || m.jurusan === me.jurusan));
+}
+function viewDashboard() {
+  let cards = "";
+  if (me.role === "siswa") {
+    const mats = materiUntukSaya();
+    const done = mats.filter(m => isMateriSelesai(m.id)).length;
+    const pct = mats.length ? Math.round(done / mats.length * 100) : 0;
+    const myJurnal = DB.jurnal.filter(j => j.siswa_id === me.id).length;
+    const myAbsen = DB.absensi.filter(a => a.siswa_id === me.id).length;
+    const myHasil = DB.hasil_kuis.filter(h => h.siswa_id === me.id);
+    const avg = myHasil.length ? Math.round(myHasil.reduce((s, h) => s + Number(h.nilai || 0), 0) / myHasil.length) : "-";
+    cards =
+      statCard(done + " / " + mats.length, "Materi selesai (" + pct + "%)") +
+      statCard(myJurnal, "Jurnal harian terisi") +
+      statCard(myAbsen, "Hari absensi tercatat") +
+      statCard(avg, "Rata-rata nilai kuis");
+    app.innerHTML = dashHead() + '<div class="grid cards">' + cards + "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>Kemajuan materi</h3>' +
+      '<div class="progress"><div style="width:' + pct + '%"></div></div>' +
+      '<p class="muted small">Buka tab Materi untuk membaca dan menandai selesai. Jangan lupa isi Jurnal dan Absensi setiap hari magang.</p></div>';
+  } else {
+    const siswa = siswaList();
+    cards =
+      statCard(siswa.length, me.role === "guru" && me.kelas ? "Siswa di kelas " + me.kelas : "Total siswa") +
+      statCard(DB.materi.length, "Materi") +
+      statCard(DB.kuis.length, "Kuis") +
+      statCard(DB.jurnal.length, "Jurnal masuk") +
+      statCard(DB.absensi.length, "Catatan absensi") +
+      statCard(DB.kelas.length, "Kelas");
+    const recent = filterSiswaRows(DB.jurnal).slice(0, 5).map(j =>
+      '<div class="item"><h3>' + esc(profileName(j.siswa_id)) + '</h3>' +
+      '<div class="meta">' + fmtTanggal(j.tanggal) + "</div><p>" + esc(j.kegiatan) + "</p></div>").join("");
+    app.innerHTML = dashHead() + '<div class="grid cards">' + cards + "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>Jurnal terbaru siswa</h3>' +
+      (recent ? '<div class="list">' + recent + "</div>" : '<div class="empty">Belum ada jurnal masuk.</div>') + "</div>";
+  }
+}
+function statCard(value, label) {
+  return '<div class="card"><div class="stat">' + esc(value) + '</div><div class="muted">' + esc(label) + "</div></div>";
+}
+function dashHead() {
+  return '<div class="card" style="margin-bottom:16px"><h2>Halo, ' + esc(me.nama || me.email) +
+    ' <span class="badge">' + roleLabel(me.role) + "</span></h2>" +
+    '<p class="muted" style="margin:0">' +
+    (me.kelas ? "Kelas " + esc(me.kelas) + " · " : "") + (me.jurusan ? esc(me.jurusan) + " · " : "") +
+    "LMS Magang SMK Wahana Karya Surabaya</p></div>";
+}
+
+/* ============ Materi ============ */
+function viewMateri() {
+  const canEdit = me.role === "guru" || me.role === "admin";
+  const editing = editingMateriId ? DB.materi.find(m => m.id === editingMateriId) : null;
+  let form = "";
+  if (canEdit) {
+    form = '<div class="card" style="margin-bottom:16px"><h2>' + (editing ? "Edit Materi" : "Buat Materi Baru") + "</h2>" +
+      '<form id="formMateri">' +
+      '<div class="field"><label for="mJudul">Judul materi</label>' +
+      '<input id="mJudul" required value="' + esc(editing ? editing.judul : "") + '" placeholder="Contoh: Keselamatan kerja di bengkel"></div>' +
+      '<div class="field"><label for="mIsi">Isi materi (teks)</label>' +
+      '<textarea id="mIsi" rows="7" placeholder="Tulis isi materi di sini…">' + esc(editing ? editing.isi : "") + "</textarea></div>" +
+      '<div class="field"><label for="mLink">Link PDF / video (opsional)</label>' +
+      '<input id="mLink" type="url" value="' + esc(editing ? editing.link : "") + '" placeholder="https://…"></div>' +
+      '<div class="row">' +
+      '<div class="field"><label for="mKelas">Kelas</label><select id="mKelas">' + kelasOptions(editing ? editing.kelas : (me.kelas || ""), true) + "</select></div>" +
+      '<div class="field"><label for="mJurusan">Jurusan</label><select id="mJurusan">' + jurusanOptions(editing ? editing.jurusan : (me.jurusan || ""), true) + "</select></div>" +
+      "</div>" +
+      '<div class="actions"><button class="btn primary" type="submit">' + (editing ? "Simpan Perubahan" : "Terbitkan Materi") + "</button>" +
+      (editing ? '<button class="btn" type="button" id="btnCancelEditMateri">Batal Edit</button>' : "") + "</div>" +
+      "</form></div>";
+  }
+  const mats = materiUntukSaya();
+  const items = mats.map(m => {
+    const mine = me.role === "admin" || m.guru_id === me.id;
+    const done = me.role === "siswa" && isMateriSelesai(m.id);
+    return '<div class="item"><h3>' + esc(m.judul) + (done ? ' <span class="badge green">Selesai</span>' : "") + "</h3>" +
+      '<div class="meta">' + esc(m.kelas || "Semua kelas") + " · " + esc(m.jurusan || "Semua jurusan") +
+      " · oleh " + esc(profileName(m.guru_id)) + "</div>" +
+      (m.isi ? "<p>" + esc(m.isi).replace(/\n/g, "<br>") + "</p>" : "") +
+      '<div class="actions">' +
+      (m.link ? '<a class="btn small" href="' + esc(m.link) + '" target="_blank" rel="noopener">Buka PDF / Video</a>' : "") +
+      (me.role === "siswa"
+        ? '<button type="button" class="btn small ' + (done ? "" : "primary") + '" data-selesai="' + esc(m.id) + '">' +
+          (done ? "Batalkan Selesai" : "Tandai Selesai") + "</button>" : "") +
+      (canEdit && mine
+        ? '<button type="button" class="btn small" data-edit-materi="' + esc(m.id) + '">Edit</button>' +
+          '<button type="button" class="btn small danger" data-hapus-materi="' + esc(m.id) + '">Hapus</button>' : "") +
+      "</div></div>";
+  }).join("");
+  app.innerHTML = form + '<div class="card"><h2>Daftar Materi</h2>' +
+    (items ? '<div class="list">' + items + "</div>"
+           : '<div class="empty">Belum ada materi untuk kelas/jurusan Anda.</div>') + "</div>";
+
+  if (canEdit) {
+    document.getElementById("formMateri").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const row = {
+        judul: document.getElementById("mJudul").value.trim(),
+        isi: document.getElementById("mIsi").value.trim(),
+        link: document.getElementById("mLink").value.trim(),
+        kelas: document.getElementById("mKelas").value,
+        jurusan: document.getElementById("mJurusan").value
+      };
+      if (!row.judul) { toast("Judul materi wajib diisi.", true); return; }
+      try {
+        if (editing) { await dbUpdate("materi", editing.id, row); toast("Materi diperbarui."); }
+        else { row.guru_id = me.id; await dbInsert("materi", row); toast("Materi diterbitkan."); }
+        editingMateriId = null; renderApp();
+      } catch (e) { toast("Gagal menyimpan materi: " + e.message, true); }
+    });
+    const cancel = document.getElementById("btnCancelEditMateri");
+    if (cancel) cancel.addEventListener("click", () => { editingMateriId = null; renderApp(); });
+  }
+  app.querySelectorAll("[data-selesai]").forEach(b => b.addEventListener("click", async () => {
+    try {
+      const done = isMateriSelesai(b.dataset.selesai);
+      await setMateriSelesai(b.dataset.selesai, !done);
+      toast(done ? "Tanda selesai dibatalkan." : "Materi ditandai selesai. Kerja bagus!");
+      renderApp();
+    } catch (e) { toast("Gagal: " + e.message, true); }
+  }));
+  app.querySelectorAll("[data-edit-materi]").forEach(b => b.addEventListener("click", () => {
+    editingMateriId = b.dataset.editMateri; renderApp();
+  }));
+  app.querySelectorAll("[data-hapus-materi]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Hapus materi ini? Tindakan ini tidak bisa dibatalkan.")) return;
+    try { await dbDelete("materi", b.dataset.hapusMateri); toast("Materi dihapus."); renderApp(); }
+    catch (e) { toast("Gagal menghapus: " + e.message, true); }
+  }));
+}
+
+/* ============ Kuis ============ */
+function soalBlockHTML(n) {
+  return '<div class="soal-block"><h3>Soal ' + n + "</h3>" +
+    '<div class="field"><label>Pertanyaan</label><textarea class="q-text" rows="2" required placeholder="Tulis pertanyaan…"></textarea></div>' +
+    [0, 1, 2, 3].map(i =>
+      '<div class="field"><label>Pilihan ' + "ABCD"[i] + '</label><input class="q-opt" required placeholder="Pilihan ' + "ABCD"[i] + '"></div>').join("") +
+    '<div class="field"><label>Jawaban benar</label><select class="q-answer">' +
+    [0, 1, 2, 3].map(i => '<option value="' + i + '">Pilihan ' + "ABCD"[i] + "</option>").join("") +
+    "</select></div>" +
+    '<button type="button" class="btn small danger q-remove">Hapus Soal Ini</button></div>';
+}
+function viewKuis() {
+  if (takingKuisId) return viewKerjakanKuis();
+  const canEdit = me.role === "guru" || me.role === "admin";
+  let form = "";
+  if (canEdit) {
+    const materiOpts = '<option value="">— Tanpa materi terkait —</option>' +
+      DB.materi.map(m => '<option value="' + esc(m.id) + '">' + esc(m.judul) + "</option>").join("");
+    form = '<div class="card" style="margin-bottom:16px"><h2>Buat Kuis Pilihan Ganda</h2>' +
+      '<form id="formKuis">' +
+      '<div class="field"><label for="kJudul">Judul kuis</label><input id="kJudul" required placeholder="Contoh: Kuis keselamatan kerja"></div>' +
+      '<div class="row">' +
+      '<div class="field"><label for="kKelas">Kelas</label><select id="kKelas">' + kelasOptions(me.kelas || "", true) + "</select></div>" +
+      '<div class="field"><label for="kJurusan">Jurusan</label><select id="kJurusan">' + jurusanOptions(me.jurusan || "", true) + "</select></div>" +
+      '<div class="field"><label for="kMateri">Materi terkait (opsional)</label><select id="kMateri">' + materiOpts + "</select></div>" +
+      "</div>" +
+      '<div id="soalList">' + soalBlockHTML(1) + "</div>" +
+      '<div class="actions"><button type="button" class="btn" id="btnTambahSoal">+ Tambah Soal</button>' +
+      '<button class="btn primary" type="submit">Terbitkan Kuis</button></div>' +
+      "</form></div>";
+  }
+  let list = DB.kuis;
+  if (me.role === "siswa") {
+    list = list.filter(k => (!k.kelas || k.kelas === me.kelas) && (!k.jurusan || k.jurusan === me.jurusan));
+  }
+  const items = list.map(k => {
+    const jumlahSoal = DB.soal.filter(s => s.kuis_id === k.id).length;
+    const hasilSaya = me.role === "siswa"
+      ? DB.hasil_kuis.filter(h => h.kuis_id === k.id && h.siswa_id === me.id) : [];
+    const nilaiTerakhir = hasilSaya.length ? hasilSaya[0].nilai : null;
+    const materi = k.materi_id ? DB.materi.find(m => m.id === k.materi_id) : null;
+    return '<div class="item"><h3>' + esc(k.judul) +
+      (nilaiTerakhir != null ? ' <span class="badge green">Nilai terakhir: ' + esc(nilaiTerakhir) + "</span>" : "") + "</h3>" +
+      '<div class="meta">' + esc(k.kelas || "Semua kelas") + " · " + esc(k.jurusan || "Semua jurusan") +
+      " · " + jumlahSoal + " soal · oleh " + esc(profileName(k.guru_id)) +
+      (materi ? " · materi: " + esc(materi.judul) : "") + "</div>" +
+      '<div class="actions">' +
+      (me.role === "siswa"
+        ? '<button type="button" class="btn small primary" data-kerjakan="' + esc(k.id) + '">Kerjakan Kuis</button>' : "") +
+      (canEdit && (me.role === "admin" || k.guru_id === me.id)
+        ? '<button type="button" class="btn small danger" data-hapus-kuis="' + esc(k.id) + '">Hapus Kuis</button>' : "") +
+      "</div></div>";
+  }).join("");
+
+  let hasilHTML = "";
+  if (canEdit) {
+    const rows = DB.hasil_kuis.slice(0, 30).map(h => {
+      const k = DB.kuis.find(x => x.id === h.kuis_id);
+      return "<tr><td>" + esc(profileName(h.siswa_id)) + "</td><td>" + esc(k ? k.judul : "-") +
+        "</td><td><b>" + esc(h.nilai) + "</b></td><td>" + fmtTanggal(h.created_at) + "</td></tr>";
+    }).join("");
+    hasilHTML = '<div class="card" style="margin-top:16px"><h2>Hasil Kuis Siswa</h2>' +
+      (rows ? '<div class="tablewrap"><table><thead><tr><th>Siswa</th><th>Kuis</th><th>Nilai</th><th>Tanggal</th></tr></thead><tbody>' +
+        rows + "</tbody></table></div>"
+        : '<div class="empty">Belum ada siswa yang mengerjakan kuis.</div>') + "</div>";
+  }
+  const resultHTML = lastKuisResult
+    ? '<div class="card" style="margin-bottom:16px;border-color:var(--green)"><h2>Nilai Anda: ' +
+      esc(lastKuisResult.nilai) + '</h2><p class="muted">Benar ' + esc(lastKuisResult.benar) +
+      " dari " + esc(lastKuisResult.total) + " soal pada kuis “" + esc(lastKuisResult.judul) + "”.</p></div>"
+    : "";
+  app.innerHTML = resultHTML + form + '<div class="card"><h2>Daftar Kuis</h2>' +
+    (items ? '<div class="list">' + items + "</div>" : '<div class="empty">Belum ada kuis untuk Anda.</div>') +
+    "</div>" + hasilHTML;
+
+  if (canEdit) {
+    const soalList = document.getElementById("soalList");
+    const bindRemove = () => soalList.querySelectorAll(".q-remove").forEach(b => {
+      b.onclick = () => {
+        if (soalList.querySelectorAll(".soal-block").length <= 1) { toast("Kuis minimal punya 1 soal.", true); return; }
+        b.closest(".soal-block").remove();
+        soalList.querySelectorAll(".soal-block h3").forEach((h, i) => { h.textContent = "Soal " + (i + 1); });
+      };
+    });
+    bindRemove();
+    document.getElementById("btnTambahSoal").addEventListener("click", () => {
+      const n = soalList.querySelectorAll(".soal-block").length + 1;
+      soalList.insertAdjacentHTML("beforeend", soalBlockHTML(n));
+      bindRemove();
+    });
+    document.getElementById("formKuis").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const judul = document.getElementById("kJudul").value.trim();
+      if (!judul) { toast("Judul kuis wajib diisi.", true); return; }
+      const blocks = [...soalList.querySelectorAll(".soal-block")];
+      const soals = [];
+      for (const b of blocks) {
+        const pertanyaan = b.querySelector(".q-text").value.trim();
+        const pilihan = [...b.querySelectorAll(".q-opt")].map(i => i.value.trim());
+        const jawaban = Number(b.querySelector(".q-answer").value);
+        if (!pertanyaan || pilihan.some(p => !p)) {
+          toast("Semua pertanyaan dan 4 pilihan jawaban wajib diisi.", true); return;
+        }
+        soals.push({ pertanyaan: pertanyaan, pilihan: pilihan, jawaban: jawaban });
+      }
+      try {
+        const kuis = await dbInsert("kuis", {
+          judul: judul,
+          kelas: document.getElementById("kKelas").value,
+          jurusan: document.getElementById("kJurusan").value,
+          materi_id: document.getElementById("kMateri").value || null,
+          guru_id: me.id
+        });
+        for (const s of soals) await dbInsert("soal", Object.assign({ kuis_id: kuis.id }, s));
+        toast("Kuis diterbitkan dengan " + soals.length + " soal.");
+        renderApp();
+      } catch (e) { toast("Gagal menerbitkan kuis: " + e.message, true); }
+    });
+  }
+  app.querySelectorAll("[data-kerjakan]").forEach(b => b.addEventListener("click", () => {
+    takingKuisId = b.dataset.kerjakan; lastKuisResult = null; renderApp();
+  }));
+  app.querySelectorAll("[data-hapus-kuis]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Hapus kuis ini beserta semua soalnya?")) return;
+    try { await dbDelete("kuis", b.dataset.hapusKuis); toast("Kuis dihapus."); renderApp(); }
+    catch (e) { toast("Gagal menghapus: " + e.message, true); }
+  }));
+}
+function viewKerjakanKuis() {
+  const kuis = DB.kuis.find(k => k.id === takingKuisId);
+  const soals = DB.soal.filter(s => s.kuis_id === takingKuisId);
+  if (!kuis || !soals.length) {
+    app.innerHTML = '<div class="card"><div class="empty">Kuis tidak ditemukan atau belum ada soalnya.</div>' +
+      '<div class="actions"><button type="button" class="btn" id="btnKembaliKuis">Kembali ke Daftar Kuis</button></div></div>';
+    document.getElementById("btnKembaliKuis").addEventListener("click", () => { takingKuisId = null; renderApp(); });
+    return;
+  }
+  app.innerHTML = '<div class="card"><h2>' + esc(kuis.judul) + "</h2>" +
+    '<p class="muted">Pilih satu jawaban untuk setiap soal, lalu kirim. Nilai langsung tampil.</p>' +
+    '<form id="formKerjakan">' +
+    soals.map((s, i) =>
+      '<div class="soal-block"><h3>' + (i + 1) + ". " + esc(s.pertanyaan) + "</h3>" +
+      '<div class="pilihan">' + (Array.isArray(s.pilihan) ? s.pilihan : []).map((p, j) =>
+        '<label><input type="radio" name="soal-' + i + '" value="' + j + '" required>' +
+        "<span><b>" + "ABCD"[j] + ".</b> " + esc(p) + "</span></label>").join("") +
+      "</div></div>").join("") +
+    '<div class="actions"><button type="button" class="btn" id="btnBatalKuis">Batal</button>' +
+    '<button class="btn primary" type="submit">Kirim Jawaban</button></div></form></div>';
+  document.getElementById("btnBatalKuis").addEventListener("click", () => { takingKuisId = null; renderApp(); });
+  document.getElementById("formKerjakan").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const jawaban = soals.map((s, i) => {
+      const sel = ev.target.querySelector('input[name="soal-' + i + '"]:checked');
+      return sel ? Number(sel.value) : -1;
+    });
+    if (jawaban.some(j => j < 0)) { toast("Jawab semua soal dulu ya.", true); return; }
+    const benar = soals.filter((s, i) => jawaban[i] === Number(s.jawaban)).length;
+    const nilai = Math.round(benar / soals.length * 100);
+    try {
+      await dbInsert("hasil_kuis", { siswa_id: me.id, kuis_id: kuis.id, nilai: nilai, jawaban: jawaban });
+      lastKuisResult = { nilai: nilai, benar: benar, total: soals.length, judul: kuis.judul };
+      takingKuisId = null;
+      toast("Kuis selesai. Nilai Anda: " + nilai);
+      renderApp();
+    } catch (e) { toast("Gagal menyimpan hasil kuis: " + e.message, true); }
+  });
+}
+
+/* ============ Jurnal harian ============ */
+function compressFoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("File foto tidak bisa dibaca.")); };
+    img.src = url;
+  });
+}
+async function uploadFotoJurnal(dataUrl) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = me.id + "/" + Date.now() + ".jpg";
+  const res = await fetch(BASE + "/storage/v1/object/foto-jurnal/" + path, {
+    method: "POST",
+    headers: { "apikey": CFG.supabaseAnonKey,
+               "Authorization": "Bearer " + session.access_token,
+               "Content-Type": "image/jpeg" },
+    body: blob
+  });
+  if (!res.ok) {
+    const d = await res.json().catch(() => ({}));
+    throw new Error(d.message || ("Upload foto gagal (" + res.status + ")"));
+  }
+  return path;
+}
+async function lihatFotoOnline(path) {
+  try {
+    const data = await api("/storage/v1/object/sign/foto-jurnal/" + path, {
+      method: "POST", body: { expiresIn: 3600 }
+    });
+    const signed = data && data.signedURL ? BASE + "/storage/v1" + data.signedURL : null;
+    if (!signed) throw new Error("Tautan foto tidak tersedia.");
+    window.open(signed, "_blank", "noopener");
+  } catch (e) { toast("Gagal membuka foto: " + e.message, true); }
+}
+function fotoHTML(j) {
+  if (!j.foto_path) return "";
+  if (String(j.foto_path).indexOf("data:") === 0)
+    return '<img class="foto" alt="Foto kegiatan jurnal" src="' + j.foto_path + '">';
+  return '<div class="actions"><button type="button" class="btn small" data-lihat-foto="' +
+    esc(j.foto_path) + '">Lihat Foto Kegiatan</button></div>';
+}
+function viewJurnal() {
+  const isSiswa = me.role === "siswa";
+  jurnalFoto = null;
+  let form = "";
+  if (isSiswa) {
+    form = '<div class="card" style="margin-bottom:16px"><h2>Isi Jurnal Harian Magang</h2>' +
+      '<form id="formJurnal">' +
+      '<div class="field"><label for="jTanggal">Tanggal</label>' +
+      '<input id="jTanggal" type="date" required value="' + todayISO() + '"></div>' +
+      '<div class="field"><label for="jKegiatan">Kegiatan hari ini</label>' +
+      '<textarea id="jKegiatan" rows="4" required placeholder="Tulis kegiatan magang hari ini…"></textarea></div>' +
+      '<div class="field"><label for="jKendala">Kendala (bila ada)</label>' +
+      '<textarea id="jKendala" rows="2" placeholder="Kendala yang dihadapi, atau tulis: tidak ada"></textarea></div>' +
+      '<div class="field"><label for="jFoto">Foto kegiatan (opsional)</label>' +
+      '<input id="jFoto" type="file" accept="image/*">' +
+      '<p class="small muted" style="margin:6px 0 0">' +
+      (ONLINE ? "Foto dikompres lalu diunggah ke penyimpanan privat server."
+              : "Mode demo: foto dikompres dan disimpan lokal di perangkat ini.") + "</p>" +
+      '<div id="jFotoPreview"></div></div>' +
+      '<button class="btn primary" type="submit">Simpan Jurnal</button>' +
+      "</form></div>";
+  }
+  const list = isSiswa ? DB.jurnal.filter(j => j.siswa_id === me.id) : filterSiswaRows(DB.jurnal);
+  const items = list.map(j =>
+    '<div class="item"><h3>' + fmtTanggal(j.tanggal) +
+    (isSiswa ? "" : " — " + esc(profileName(j.siswa_id))) + "</h3>" +
+    "<p><b>Kegiatan:</b> " + esc(j.kegiatan).replace(/\n/g, "<br>") + "</p>" +
+    (j.kendala ? "<p><b>Kendala:</b> " + esc(j.kendala).replace(/\n/g, "<br>") + "</p>" : "") +
+    fotoHTML(j) +
+    (isSiswa || me.role === "admin"
+      ? '<div class="actions"><button type="button" class="btn small danger" data-hapus-jurnal="' + esc(j.id) + '">Hapus</button></div>' : "") +
+    "</div>").join("");
+  app.innerHTML = form + '<div class="card"><h2>' + (isSiswa ? "Jurnal Saya" : "Jurnal Siswa") + "</h2>" +
+    (items ? '<div class="list">' + items + "</div>" : '<div class="empty">Belum ada jurnal.</div>') + "</div>";
+
+  if (isSiswa) {
+    document.getElementById("jFoto").addEventListener("change", async ev => {
+      const file = ev.target.files[0];
+      if (!file) { jurnalFoto = null; return; }
+      try {
+        jurnalFoto = await compressFoto(file);
+        document.getElementById("jFotoPreview").innerHTML =
+          '<img class="foto" alt="Pratinjau foto jurnal" src="' + jurnalFoto + '">';
+      } catch (e) { toast(e.message, true); }
+    });
+    document.getElementById("formJurnal").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const row = {
+        siswa_id: me.id,
+        tanggal: document.getElementById("jTanggal").value,
+        kegiatan: document.getElementById("jKegiatan").value.trim(),
+        kendala: document.getElementById("jKendala").value.trim(),
+        foto_path: ""
+      };
+      if (!row.tanggal || !row.kegiatan) { toast("Tanggal dan kegiatan wajib diisi.", true); return; }
+      const btn = ev.target.querySelector("button[type=submit]");
+      btn.disabled = true; btn.textContent = "Menyimpan…";
+      try {
+        if (jurnalFoto) row.foto_path = ONLINE ? await uploadFotoJurnal(jurnalFoto) : jurnalFoto;
+        await dbInsert("jurnal", row);
+        toast("Jurnal tersimpan.");
+        renderApp();
+      } catch (e) {
+        toast("Gagal menyimpan jurnal: " + e.message, true);
+        btn.disabled = false; btn.textContent = "Simpan Jurnal";
+      }
+    });
+  }
+  app.querySelectorAll("[data-lihat-foto]").forEach(b =>
+    b.addEventListener("click", () => lihatFotoOnline(b.dataset.lihatFoto)));
+  app.querySelectorAll("[data-hapus-jurnal]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Hapus jurnal ini?")) return;
+    try { await dbDelete("jurnal", b.dataset.hapusJurnal); toast("Jurnal dihapus."); renderApp(); }
+    catch (e) { toast("Gagal menghapus: " + e.message, true); }
+  }));
+}
+
+/* ============ Absensi GPS ============ */
+function getGPS() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error("Perangkat/browser tidak mendukung GPS.")); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude,
+                       akurasi: Math.round(pos.coords.accuracy || 0) }),
+      err => reject(new Error("Lokasi tidak bisa diambil. Izinkan akses lokasi di browser lalu coba lagi. (" + err.message + ")")),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+function viewAbsensi() {
+  const isSiswa = me.role === "siswa";
+  const hariIni = isSiswa
+    ? DB.absensi.find(a => a.siswa_id === me.id && String(a.tanggal).slice(0, 10) === todayISO()) : null;
+  let panel = "";
+  if (isSiswa) {
+    panel = '<div class="card" style="margin-bottom:16px"><h2>Absensi Hari Ini — ' + fmtTanggal(todayISO()) + "</h2>" +
+      '<p class="muted">Jam masuk: <b>' + esc(hariIni && hariIni.jam_masuk ? String(hariIni.jam_masuk).slice(0, 8) : "belum") +
+      "</b> · Jam pulang: <b>" + esc(hariIni && hariIni.jam_pulang ? String(hariIni.jam_pulang).slice(0, 8) : "belum") + "</b></p>" +
+      '<p class="small muted" id="gpsInfo">' +
+      (gpsPos ? "Lokasi: " + gpsPos.lat.toFixed(6) + ", " + gpsPos.lng.toFixed(6) + " (akurasi ±" + gpsPos.akurasi + " m)"
+              : "Lokasi GPS belum diambil. Absensi membutuhkan izin lokasi dan koneksi HTTPS.") + "</p>" +
+      '<div class="actions">' +
+      '<button type="button" class="btn" id="btnGPS">Ambil Lokasi GPS</button>' +
+      '<button type="button" class="btn primary" id="btnMasuk">Absen Masuk</button>' +
+      '<button type="button" class="btn" id="btnPulang">Absen Pulang</button>' +
+      "</div></div>";
+  }
+  const list = isSiswa ? DB.absensi.filter(a => a.siswa_id === me.id) : filterSiswaRows(DB.absensi);
+  const rows = list.map(a =>
+    "<tr>" + (isSiswa ? "" : "<td>" + esc(profileName(a.siswa_id)) + "</td>") +
+    "<td>" + fmtTanggal(a.tanggal) + "</td>" +
+    "<td>" + esc(a.jam_masuk ? String(a.jam_masuk).slice(0, 8) : "-") + "</td>" +
+    "<td>" + esc(a.jam_pulang ? String(a.jam_pulang).slice(0, 8) : "-") + "</td>" +
+    "<td>" + (a.lat != null && a.lng != null
+      ? '<a href="https://www.google.com/maps?q=' + encodeURIComponent(a.lat + "," + a.lng) +
+        '" target="_blank" rel="noopener">' + Number(a.lat).toFixed(5) + ", " + Number(a.lng).toFixed(5) + "</a>" +
+        (a.akurasi != null ? ' <span class="muted">(±' + esc(a.akurasi) + " m)</span>" : "")
+      : '<span class="muted">tanpa GPS</span>') + "</td></tr>").join("");
+  app.innerHTML = panel + '<div class="card"><h2>' + (isSiswa ? "Riwayat Absensi Saya" : "Absensi Siswa") + "</h2>" +
+    (rows ? '<div class="tablewrap"><table><thead><tr>' + (isSiswa ? "" : "<th>Siswa</th>") +
+      "<th>Tanggal</th><th>Masuk</th><th>Pulang</th><th>Lokasi GPS</th></tr></thead><tbody>" + rows + "</tbody></table></div>"
+      : '<div class="empty">Belum ada catatan absensi.</div>') + "</div>";
+
+  if (isSiswa) {
+    document.getElementById("btnGPS").addEventListener("click", async () => {
+      try {
+        gpsPos = await getGPS();
+        document.getElementById("gpsInfo").textContent =
+          "Lokasi: " + gpsPos.lat.toFixed(6) + ", " + gpsPos.lng.toFixed(6) + " (akurasi ±" + gpsPos.akurasi + " m)";
+        toast("Lokasi GPS berhasil diambil.");
+      } catch (e) { toast(e.message, true); }
+    });
+    const absen = async jenis => {
+      try {
+        if (!gpsPos) gpsPos = await getGPS();
+        const existing = DB.absensi.find(a => a.siswa_id === me.id && String(a.tanggal).slice(0, 10) === todayISO());
+        if (jenis === "masuk" && existing && existing.jam_masuk) { toast("Anda sudah absen masuk hari ini.", true); return; }
+        if (jenis === "pulang" && existing && existing.jam_pulang) { toast("Anda sudah absen pulang hari ini.", true); return; }
+        const patch = { lat: gpsPos.lat, lng: gpsPos.lng, akurasi: gpsPos.akurasi };
+        patch[jenis === "masuk" ? "jam_masuk" : "jam_pulang"] = nowTime();
+        if (existing) await dbUpdate("absensi", existing.id, patch);
+        else await dbInsert("absensi", Object.assign({ siswa_id: me.id, tanggal: todayISO() }, patch));
+        toast(jenis === "masuk" ? "Absen masuk tercatat. Selamat magang!" : "Absen pulang tercatat. Hati-hati di jalan!");
+        renderApp();
+      } catch (e) { toast("Gagal absensi: " + e.message, true); }
+    };
+    document.getElementById("btnMasuk").addEventListener("click", () => absen("masuk"));
+    document.getElementById("btnPulang").addEventListener("click", () => absen("pulang"));
+  }
+}
+
+/* ============ Laporan mingguan ============ */
+function viewLaporan() {
+  const isSiswa = me.role === "siswa";
+  let form = "";
+  if (isSiswa) {
+    form = '<div class="card" style="margin-bottom:16px"><h2>Laporan Mingguan Magang</h2>' +
+      '<form id="formLaporan">' +
+      '<div class="field"><label for="lMinggu">Minggu ke- / rentang tanggal</label>' +
+      '<input id="lMinggu" required placeholder="Contoh: Minggu 3 (5–9 Januari 2027)"></div>' +
+      '<div class="field"><label for="lRingkasan">Ringkasan kegiatan minggu ini</label>' +
+      '<textarea id="lRingkasan" rows="4" required placeholder="Ringkasan kegiatan selama seminggu…"></textarea></div>' +
+      '<div class="field"><label for="lCapaian">Capaian / kompetensi yang diperoleh</label>' +
+      '<textarea id="lCapaian" rows="3" placeholder="Keterampilan baru yang dikuasai…"></textarea></div>' +
+      '<button class="btn primary" type="submit">Simpan Laporan</button></form></div>';
+  }
+  const list = isSiswa ? DB.laporan.filter(l => l.siswa_id === me.id) : filterSiswaRows(DB.laporan);
+  const items = list.map(l =>
+    '<div class="item"><h3>' + esc(l.minggu) + (isSiswa ? "" : " — " + esc(profileName(l.siswa_id))) + "</h3>" +
+    "<p><b>Ringkasan:</b> " + esc(l.ringkasan).replace(/\n/g, "<br>") + "</p>" +
+    (l.capaian ? "<p><b>Capaian:</b> " + esc(l.capaian).replace(/\n/g, "<br>") + "</p>" : "") +
+    (isSiswa || me.role === "admin"
+      ? '<div class="actions"><button type="button" class="btn small danger" data-hapus-laporan="' + esc(l.id) + '">Hapus</button></div>' : "") +
+    "</div>").join("");
+  app.innerHTML = form + '<div class="card"><h2>' + (isSiswa ? "Laporan Saya" : "Laporan Mingguan Siswa") + "</h2>" +
+    (items ? '<div class="list">' + items + "</div>" : '<div class="empty">Belum ada laporan mingguan.</div>') + "</div>";
+  if (isSiswa) {
+    document.getElementById("formLaporan").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const row = {
+        siswa_id: me.id,
+        minggu: document.getElementById("lMinggu").value.trim(),
+        ringkasan: document.getElementById("lRingkasan").value.trim(),
+        capaian: document.getElementById("lCapaian").value.trim()
+      };
+      if (!row.minggu || !row.ringkasan) { toast("Minggu dan ringkasan wajib diisi.", true); return; }
+      try { await dbInsert("laporan", row); toast("Laporan mingguan tersimpan."); renderApp(); }
+      catch (e) { toast("Gagal menyimpan laporan: " + e.message, true); }
+    });
+  }
+  app.querySelectorAll("[data-hapus-laporan]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Hapus laporan ini?")) return;
+    try { await dbDelete("laporan", b.dataset.hapusLaporan); toast("Laporan dihapus."); renderApp(); }
+    catch (e) { toast("Gagal menghapus: " + e.message, true); }
+  }));
+}
+
+/* ============ Penilaian guru ============ */
+function viewPenilaian() {
+  const siswa = siswaList();
+  const siswaOpts = siswa.map(s =>
+    '<option value="' + esc(s.id) + '">' + esc(s.nama || s.email) +
+    (s.kelas ? " — " + esc(s.kelas) : "") + "</option>").join("");
+  const rows = DB.penilaian.map(p =>
+    "<tr><td>" + esc(profileName(p.siswa_id)) + "</td><td><b>" + esc(p.nilai) + "</b></td>" +
+    "<td>" + esc(p.catatan || "-") + "</td><td>" + esc(profileName(p.guru_id)) + "</td>" +
+    "<td>" + fmtTanggal(p.created_at) + "</td>" +
+    '<td><button type="button" class="btn small danger" data-hapus-nilai="' + esc(p.id) + '">Hapus</button></td></tr>').join("");
+  app.innerHTML =
+    '<div class="card" style="margin-bottom:16px"><h2>Penilaian Magang per Siswa</h2>' +
+    (siswa.length
+      ? '<form id="formNilai"><div class="row">' +
+        '<div class="field"><label for="pSiswa">Siswa</label><select id="pSiswa" required>' + siswaOpts + "</select></div>" +
+        '<div class="field"><label for="pNilai">Nilai (0–100)</label>' +
+        '<input id="pNilai" type="number" min="0" max="100" step="1" required placeholder="85"></div></div>' +
+        '<div class="field"><label for="pCatatan">Catatan guru</label>' +
+        '<textarea id="pCatatan" rows="3" placeholder="Catatan perkembangan, sikap, dan keterampilan siswa…"></textarea></div>' +
+        '<button class="btn primary" type="submit">Simpan Penilaian</button></form>'
+      : '<div class="empty">Belum ada siswa' + (me.kelas ? " di kelas " + esc(me.kelas) : "") +
+        ". Minta admin melengkapi profil siswa (role, kelas, jurusan).</div>") +
+    "</div>" +
+    '<div class="card"><h2>Riwayat Penilaian</h2>' +
+    (rows ? '<div class="tablewrap"><table><thead><tr><th>Siswa</th><th>Nilai</th><th>Catatan</th><th>Guru</th><th>Tanggal</th><th></th></tr></thead><tbody>' +
+      rows + "</tbody></table></div>"
+      : '<div class="empty">Belum ada penilaian.</div>') + "</div>";
+  const form = document.getElementById("formNilai");
+  if (form) form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const nilai = Number(document.getElementById("pNilai").value);
+    if (isNaN(nilai) || nilai < 0 || nilai > 100) { toast("Nilai harus antara 0 sampai 100.", true); return; }
+    try {
+      await dbInsert("penilaian", {
+        siswa_id: document.getElementById("pSiswa").value,
+        guru_id: me.id, nilai: nilai,
+        catatan: document.getElementById("pCatatan").value.trim()
+      });
+      toast("Penilaian tersimpan.");
+      renderApp();
+    } catch (e) { toast("Gagal menyimpan penilaian: " + e.message, true); }
+  });
+  app.querySelectorAll("[data-hapus-nilai]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Hapus penilaian ini?")) return;
+    try { await dbDelete("penilaian", b.dataset.hapusNilai); toast("Penilaian dihapus."); renderApp(); }
+    catch (e) { toast("Gagal menghapus: " + e.message, true); }
+  }));
+}
+
+/* ============ Rekap per kelas ============ */
+function rekapRows() {
+  let siswa = siswaList();
+  if (rekapKelas) siswa = siswa.filter(s => s.kelas === rekapKelas);
+  return siswa.map(s => {
+    const mats = DB.materi.filter(m =>
+      (!m.kelas || m.kelas === s.kelas) && (!m.jurusan || m.jurusan === s.jurusan));
+    const selesai = mats.filter(m => isMateriSelesai(m.id, s.id)).length;
+    const jurnal = DB.jurnal.filter(j => j.siswa_id === s.id).length;
+    const absen = DB.absensi.filter(a => a.siswa_id === s.id && a.jam_masuk).length;
+    const hasil = DB.hasil_kuis.filter(h => h.siswa_id === s.id);
+    const nilaiKuis = hasil.length
+      ? Math.round(hasil.reduce((sum, h) => sum + Number(h.nilai || 0), 0) / hasil.length) : "-";
+    const nilai = DB.penilaian.filter(p => p.siswa_id === s.id);
+    const nilaiGuru = nilai.length ? nilai[0].nilai : "-";
+    return { nama: s.nama || s.email || "-", kelas: s.kelas || "-", jurusan: s.jurusan || "-",
+             materi: selesai + "/" + mats.length, jurnal: jurnal, absensi: absen,
+             nilaiKuis: nilaiKuis, nilaiGuru: nilaiGuru };
+  });
+}
+function rekapTableHTML(rows) {
+  return "<table><thead><tr><th>No</th><th>Nama Siswa</th><th>Kelas</th><th>Jurusan</th>" +
+    "<th>Materi Selesai</th><th>Jurnal</th><th>Absensi Masuk</th><th>Nilai Kuis (rata-rata)</th><th>Nilai Guru</th></tr></thead><tbody>" +
+    rows.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(r.nama) + "</td><td>" + esc(r.kelas) +
+      "</td><td>" + esc(r.jurusan) + "</td><td>" + esc(r.materi) + "</td><td>" + esc(r.jurnal) +
+      "</td><td>" + esc(r.absensi) + "</td><td>" + esc(r.nilaiKuis) + "</td><td>" + esc(r.nilaiGuru) +
+      "</td></tr>").join("") + "</tbody></table>";
+}
+function viewRekap() {
+  const rows = rekapRows();
+  app.innerHTML = '<div class="card"><h2>Rekap Magang per Kelas</h2>' +
+    '<div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">' +
+    '<div class="field"><label for="rekapKelasSel">Filter kelas</label>' +
+    '<select id="rekapKelasSel">' + kelasOptions(rekapKelas, true) + "</select></div></div>" +
+    '<div class="actions" style="margin:0 0 14px">' +
+    '<button type="button" class="btn primary" id="btnCSV">Ekspor CSV</button>' +
+    '<button type="button" class="btn" id="btnPrint">Cetak / Simpan PDF</button></div>' +
+    (rows.length ? '<div class="tablewrap">' + rekapTableHTML(rows) + "</div>"
+                 : '<div class="empty">Belum ada siswa pada filter ini.</div>') +
+    '<p class="small muted">Nilai kuis adalah rata-rata semua kuis yang dikerjakan. Nilai guru adalah penilaian terakhir. Untuk PDF: klik Cetak lalu pilih “Simpan sebagai PDF”.</p></div>';
+  document.getElementById("rekapKelasSel").addEventListener("change", ev => {
+    rekapKelas = ev.target.value; renderApp();
+  });
+  document.getElementById("btnCSV").addEventListener("click", () => {
+    const head = ["No", "Nama Siswa", "Kelas", "Jurusan", "Materi Selesai", "Jurnal", "Absensi Masuk", "Nilai Kuis (rata-rata)", "Nilai Guru"];
+    const lines = [head].concat(rekapRows().map((r, i) =>
+      [i + 1, r.nama, r.kelas, r.jurusan, r.materi, r.jurnal, r.absensi, r.nilaiKuis, r.nilaiGuru]));
+    const csv = "﻿" + lines.map(l =>
+      l.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "rekap-magang" + (rekapKelas ? "-" + rekapKelas.replace(/[^\w-]+/g, "-") : "") + ".csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("File CSV rekap diunduh.");
+  });
+  document.getElementById("btnPrint").addEventListener("click", () => {
+    document.getElementById("printArea").innerHTML =
+      "<h1>Rekap Magang — SMK Wahana Karya Surabaya</h1>" +
+      "<p>" + (rekapKelas ? "Kelas: " + esc(rekapKelas) + " · " : "Semua kelas · ") +
+      "Dicetak " + fmtTanggal(todayISO()) + " oleh " + esc(me.nama || me.email) + "</p>" +
+      rekapTableHTML(rekapRows());
+    window.print();
+  });
+}
+
+/* ============ Admin ============ */
+function viewAdmin() {
+  const userRows = DB.profiles.map(p =>
+    '<tr data-user-row="' + esc(p.id) + '">' +
+    "<td><b>" + esc(p.nama || "-") + '</b><br><span class="muted small">' + esc(p.email || "") + "</span></td>" +
+    '<td><select data-field="role">' +
+      ["admin", "guru", "siswa"].map(r =>
+        '<option value="' + r + '"' + (p.role === r ? " selected" : "") + ">" + roleLabel(r) + "</option>").join("") +
+      "</select></td>" +
+    '<td><input data-field="kelas" list="daftarKelas" value="' + esc(p.kelas || "") + '" placeholder="Kelas"></td>' +
+    '<td><select data-field="jurusan">' + jurusanOptions(p.jurusan || "", true) + "</select></td>" +
+    '<td><button type="button" class="btn small primary" data-simpan-user="' + esc(p.id) + '">Simpan</button></td></tr>'
+  ).join("");
+  const kelasRows = DB.kelas.map(k =>
+    '<div class="item"><h3>' + esc(k.nama) + '</h3><div class="meta">' + esc(k.jurusan || "-") + "</div>" +
+    '<div class="actions"><button type="button" class="btn small danger" data-hapus-kelas="' + esc(k.id) + '">Hapus Kelas</button></div></div>'
+  ).join("");
+  app.innerHTML =
+    '<div class="card" style="margin-bottom:16px"><h2>Kelola User</h2>' +
+    '<p class="muted small">Ubah peran (role), kelas, dan jurusan setiap user lalu klik Simpan. ' +
+    "Pembuatan akun login dilakukan admin melalui undangan email di dashboard server — lihat README. " +
+    "Guru perlu kelas terisi agar bisa melihat siswa kelasnya; siswa perlu kelas dan jurusan agar materi/kuis sesuai.</p>" +
+    '<datalist id="daftarKelas">' + DB.kelas.map(k => '<option value="' + esc(k.nama) + '">').join("") + "</datalist>" +
+    (userRows
+      ? '<div class="tablewrap"><table><thead><tr><th>User</th><th>Role</th><th>Kelas</th><th>Jurusan</th><th></th></tr></thead><tbody>' +
+        userRows + "</tbody></table></div>"
+      : '<div class="empty">Belum ada user.</div>') + "</div>" +
+    '<div class="card"><h2>Kelola Kelas</h2>' +
+    '<form id="formKelas"><div class="row">' +
+    '<div class="field"><label for="kelasNama">Nama kelas baru</label>' +
+    '<input id="kelasNama" required placeholder="Contoh: XI Multimedia 1"></div>' +
+    '<div class="field"><label for="kelasJurusan">Jurusan</label>' +
+    '<select id="kelasJurusan">' + jurusanOptions("", false) + "</select></div></div>" +
+    '<button class="btn primary" type="submit">Tambah Kelas</button></form>' +
+    '<div style="margin-top:16px">' +
+    (kelasRows ? '<div class="list">' + kelasRows + "</div>" : '<div class="empty">Belum ada kelas. Tambahkan kelas pertama di atas.</div>') +
+    "</div></div>";
+
+  app.querySelectorAll("[data-simpan-user]").forEach(b => b.addEventListener("click", async () => {
+    const tr = b.closest("[data-user-row]");
+    const patch = {
+      role: tr.querySelector('[data-field="role"]').value,
+      kelas: tr.querySelector('[data-field="kelas"]').value.trim(),
+      jurusan: tr.querySelector('[data-field="jurusan"]').value
+    };
+    try {
+      await dbUpdate("profiles", b.dataset.simpanUser, patch);
+      if (me.id === b.dataset.simpanUser) Object.assign(me, patch);
+      toast("Profil user diperbarui.");
+      renderApp();
+    } catch (e) { toast("Gagal memperbarui user: " + e.message, true); }
+  }));
+  document.getElementById("formKelas").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const nama = document.getElementById("kelasNama").value.trim();
+    if (!nama) { toast("Nama kelas wajib diisi.", true); return; }
+    if (DB.kelas.some(k => k.nama.toLowerCase() === nama.toLowerCase())) {
+      toast("Kelas dengan nama itu sudah ada.", true); return;
+    }
+    try {
+      await dbInsert("kelas", { nama: nama, jurusan: document.getElementById("kelasJurusan").value });
+      toast("Kelas ditambahkan.");
+      renderApp();
+    } catch (e) { toast("Gagal menambah kelas: " + e.message, true); }
+  });
+  app.querySelectorAll("[data-hapus-kelas]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Hapus kelas ini? Data siswa/materi yang memakai nama kelas ini tidak ikut terhapus.")) return;
+    try { await dbDelete("kelas", b.dataset.hapusKelas); toast("Kelas dihapus."); renderApp(); }
+    catch (e) { toast("Gagal menghapus kelas: " + e.message, true); }
+  }));
+}
+
+/* ============ Mulai ============ */
+document.getElementById("btnLogout").addEventListener("click", logout);
+(async function init() {
+  const hash = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+  if (ONLINE && (hash.get("type") === "recovery" || hash.get("type") === "invite") && hash.get("access_token")) {
+    renderRecovery(hash.get("access_token"));
+    return;
+  }
+  if (ONLINE) {
+    if (await restoreOnline()) { renderApp(); return; }
+    renderAuth();
+    return;
+  }
+  demoLoad();
+  const demoId = localStorage.getItem(DEMO_USER_KEY);
+  const found = demoId ? DB.profiles.find(p => p.id === demoId) : null;
+  if (found) { me = found; renderApp(); }
+  else renderAuth();
+})();
+</script>
+</body>
+</html>

@@ -111,7 +111,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);f
     <img src="logo-smwk.png" alt="Logo SMK Wahana Karya" style="width:52px;height:52px;object-fit:contain">
     <div class="brand">
       <h1>E-Learning</h1>
-      <p>SMK Wahana Karya Surabaya &middot; Multimedia &amp; Teknik Pemesinan</p>
+      <p>SMK Wahana Karya Surabaya &middot; DKV &amp; Teknik Pemesinan</p>
     </div>
     <div class="spacer"></div>
     <div class="userbox hidden" id="userBox">
@@ -145,7 +145,7 @@ const BASE = (CFG.supabaseUrl || "").replace(/\/+$/, "");
 const DEMO_KEY = "lms_magang_demo_v1";
 const DEMO_USER_KEY = "lms_magang_demo_user";
 const SESSION_KEY = "lms_magang_session";
-const JURUSAN = ["Multimedia", "Teknik Pemesinan"];
+const JURUSAN = ["DKV", "Teknik Pemesinan"];
 
 let me = null;              // profil pengguna yang sedang masuk
 let session = null;         // sesi online {access_token, refresh_token, user}
@@ -228,24 +228,24 @@ function jurusanOptions(selected, includeAll) {
 
 /* ============ Data demo (CONTOH) ============ */
 function seedDemo() {
-  const kMM = "XI Multimedia (CONTOH)", kTP = "XI Teknik Pemesinan (CONTOH)";
+  const kMM = "XI DKV (CONTOH)", kTP = "XI Teknik Pemesinan (CONTOH)";
   const now = new Date().toISOString();
   return {
     profiles: [
       { id: "admin-demo", email: "admin-contoh@demo.local", nama: "Admin Contoh", role: "admin", kelas: "", jurusan: "" },
-      { id: "guru-demo", email: "guru-contoh@demo.local", nama: "Guru Contoh", role: "guru", kelas: kMM, jurusan: "Multimedia" },
-      { id: "siswa-demo-1", email: "siswa1-contoh@demo.local", nama: "Siswa Contoh 1", role: "siswa", kelas: kMM, jurusan: "Multimedia" },
-      { id: "siswa-demo-2", email: "siswa2-contoh@demo.local", nama: "Siswa Contoh 2", role: "siswa", kelas: kMM, jurusan: "Multimedia" },
+      { id: "guru-demo", email: "guru-contoh@demo.local", nama: "Guru Contoh", role: "guru", kelas: kMM, jurusan: "DKV" },
+      { id: "siswa-demo-1", email: "siswa1-contoh@demo.local", nama: "Siswa Contoh 1", role: "siswa", kelas: kMM, jurusan: "DKV" },
+      { id: "siswa-demo-2", email: "siswa2-contoh@demo.local", nama: "Siswa Contoh 2", role: "siswa", kelas: kMM, jurusan: "DKV" },
       { id: "siswa-demo-3", email: "siswa3-contoh@demo.local", nama: "Siswa Contoh 3", role: "siswa", kelas: kTP, jurusan: "Teknik Pemesinan" }
     ],
     kelas: [
-      { id: "kelas-demo-1", nama: kMM, jurusan: "Multimedia" },
+      { id: "kelas-demo-1", nama: kMM, jurusan: "DKV" },
       { id: "kelas-demo-2", nama: kTP, jurusan: "Teknik Pemesinan" }
     ],
     materi: [
       { id: "materi-demo-1", judul: "[CONTOH] Keselamatan Kerja di Tempat Magang",
         isi: "Ini materi CONTOH untuk mode demo.\n\n1. Gunakan APD sesuai area kerja.\n2. Patuhi rambu dan instruksi pembimbing lapangan.\n3. Laporkan kondisi tidak aman kepada guru pembimbing.",
-        link: "", kelas: kMM, jurusan: "Multimedia", guru_id: "guru-demo", created_at: now },
+        link: "", kelas: kMM, jurusan: "DKV", guru_id: "guru-demo", created_at: now },
       { id: "materi-demo-2", judul: "[CONTOH] Dasar Pengoperasian Mesin Bubut",
         isi: "Ini materi CONTOH untuk mode demo.\n\nPelajari bagian-bagian mesin bubut, cara memasang benda kerja, dan prosedur menyalakan mesin dengan aman sebelum praktik.",
         link: "", kelas: kTP, jurusan: "Teknik Pemesinan", guru_id: "guru-demo", created_at: now }
@@ -267,7 +267,7 @@ function seedDemo() {
     ],
     kuis: [
       { id: "kuis-demo-1", judul: "[CONTOH] Kuis Keselamatan Kerja", kelas: kMM,
-        jurusan: "Multimedia", guru_id: "guru-demo", materi_id: "materi-demo-1", created_at: now }
+        jurusan: "DKV", guru_id: "guru-demo", materi_id: "materi-demo-1", created_at: now }
     ],
     soal: [
       { id: "soal-demo-1", kuis_id: "kuis-demo-1", pertanyaan: "[CONTOH] Apa yang wajib dipakai di area kerja berisiko?",
@@ -1588,7 +1588,7 @@ function viewRekap() {
 /* ============ Import siswa/guru (Admin) ============ */
 function canonicalJurusan(v) {
   const s = String(v || "").trim().toLowerCase();
-  if (s === "multimedia" || s === "mm" || s.includes("multimedia")) return "Multimedia";
+  if (s === "DKV" || s === "mm" || s.includes("DKV")) return "DKV";
   if (s === "teknik pemesinan" || s === "tp" || s.includes("pemesinan")) return "Teknik Pemesinan";
   return "";
 }
@@ -1657,7 +1657,7 @@ function parseImportText(text) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) r.errors.push("email tidak valid");
     if (r.password.length < 6) r.errors.push("password minimal 6 karakter");
     if (!r.kelas) r.errors.push("kelas kosong");
-    if (!r.jurusan) r.errors.push("jurusan harus Multimedia atau Teknik Pemesinan");
+    if (!r.jurusan) r.errors.push("jurusan harus DKV atau Teknik Pemesinan");
     if (r.email && seen.has(r.email)) r.errors.push("email dobel di file");
     if (r.email && existing.has(r.email)) r.errors.push("email sudah terdaftar");
     if (r.email) seen.add(r.email);
@@ -1694,7 +1694,7 @@ function importResultsHTML() {
 }
 function downloadImportTemplate() {
   const csv = "\uFEFFnama,email,password,kelas,jurusan\n" +
-    "Siswa Contoh 1,siswa.contoh1@sekolah.sch.id,ganti-password-ini,XI Multimedia 1,Multimedia\n" +
+    "Siswa Contoh 1,siswa.contoh1@sekolah.sch.id,ganti-password-ini,XI DKV 1,DKV\n" +
     "Siswa Contoh 2,siswa.contoh2@sekolah.sch.id,ganti-password-ini,XI Teknik Pemesinan 1,Teknik Pemesinan\n";
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -1865,10 +1865,10 @@ function viewAdmin() {
     '<p class="muted small">Buat banyak akun sekaligus agar bisa <b>langsung login</b> dengan email + password dari file. ' +
     "Unggah file <b>CSV</b> (dari Excel: File → Save As → CSV UTF-8) atau tempel teks langsung " +
     "(boleh hasil salin dari Excel). Format kolom: <b>nama,email,password,kelas,jurusan</b> — baris judul (header) boleh ada, boleh tidak. " +
-    "Pemisah koma, titik koma, atau tab diterima. Jurusan: Multimedia atau Teknik Pemesinan.</p>" +
+    "Pemisah koma, titik koma, atau tab diterima. Jurusan: DKV atau Teknik Pemesinan.</p>" +
     '<div class="item" style="margin-bottom:14px"><div class="meta">Contoh isi CSV</div>' +
     '<pre style="margin:0;overflow:auto;font-size:.82rem">nama,email,password,kelas,jurusan\n' +
-    "Siswa Contoh 1,siswa.contoh1@sekolah.sch.id,ganti-password-ini,XI Multimedia 1,Multimedia\n" +
+    "Siswa Contoh 1,siswa.contoh1@sekolah.sch.id,ganti-password-ini,XI DKV 1,DKV\n" +
     "Siswa Contoh 2,siswa.contoh2@sekolah.sch.id,ganti-password-ini,XI Teknik Pemesinan 1,Teknik Pemesinan</pre></div>" +
     '<form id="formImport"><div class="row">' +
     '<div class="field"><label for="importRole">Import sebagai</label>' +
@@ -1877,7 +1877,7 @@ function viewAdmin() {
     '<input id="importFile" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain"></div></div>' +
     '<div class="field"><label for="importText">Atau tempel data di sini</label>' +
     '<textarea id="importText" rows="7" autocomplete="off" spellcheck="false" ' +
-    'placeholder="nama,email,password,kelas,jurusan&#10;Nama Siswa,email@sekolah.sch.id,password-awal,XI Multimedia 1,Multimedia"></textarea></div>' +
+    'placeholder="nama,email,password,kelas,jurusan&#10;Nama Siswa,email@sekolah.sch.id,password-awal,XI DKV 1,DKV"></textarea></div>' +
     '<div class="actions" style="margin-top:0">' +
     '<button type="button" class="btn" id="btnImportTemplate">Unduh Template CSV</button>' +
     '<button type="button" class="btn" id="btnImportPreview">Pratinjau</button>' +
@@ -1900,7 +1900,7 @@ function viewAdmin() {
     '<div class="card"><h2>Kelola Kelas</h2>' +
     '<form id="formKelas"><div class="row">' +
     '<div class="field"><label for="kelasNama">Nama kelas baru</label>' +
-    '<input id="kelasNama" required placeholder="Contoh: XI Multimedia 1"></div>' +
+    '<input id="kelasNama" required placeholder="Contoh: XI DKV 1"></div>' +
     '<div class="field"><label for="kelasJurusan">Jurusan</label>' +
     '<select id="kelasJurusan">' + jurusanOptions("", false) + "</select></div></div>" +
     '<button class="btn primary" type="submit">Tambah Kelas</button></form>' +

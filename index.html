@@ -271,9 +271,9 @@ function seedDemo() {
     ],
     soal: [
       { id: "soal-demo-1", kuis_id: "kuis-demo-1", pertanyaan: "[CONTOH] Apa yang wajib dipakai di area kerja berisiko?",
-        pilihan: ["APD sesuai area kerja", "Sandal jepit", "Pakaian bebas tanpa aturan", "Tidak perlu apa-apa"], jawaban: 0 },
+        pilihan: ["APD sesuai area kerja", "Sandal jepit", "Pakaian bebas tanpa aturan", "Tidak perlu apa-apa", "Sepatu bebas tanpa aturan"], jawaban: 0 },
       { id: "soal-demo-2", kuis_id: "kuis-demo-1", pertanyaan: "[CONTOH] Jika menemukan kondisi tidak aman, tindakan yang benar adalah…",
-        pilihan: ["Diam saja", "Melapor ke pembimbing", "Memperbaiki sendiri tanpa izin", "Pulang lebih awal"], jawaban: 1 }
+        pilihan: ["Diam saja", "Melapor ke pembimbing", "Memperbaiki sendiri tanpa izin", "Pulang lebih awal", "Mengabaikan dan lanjut bekerja"], jawaban: 1 }
     ],
     hasil_kuis: [],
     penilaian: []
@@ -711,10 +711,10 @@ function viewMateri() {
 function soalBlockHTML(n) {
   return '<div class="soal-block"><h3>Soal ' + n + "</h3>" +
     '<div class="field"><label>Pertanyaan</label><textarea class="q-text" rows="2" required placeholder="Tulis pertanyaan…"></textarea></div>' +
-    [0, 1, 2, 3].map(i =>
-      '<div class="field"><label>Pilihan ' + "ABCD"[i] + '</label><input class="q-opt" required placeholder="Pilihan ' + "ABCD"[i] + '"></div>').join("") +
+    [0, 1, 2, 3, 4].map(i =>
+      '<div class="field"><label>Pilihan ' + "ABCDE"[i] + '</label><input class="q-opt" required placeholder="Pilihan ' + "ABCDE"[i] + '"></div>').join("") +
     '<div class="field"><label>Jawaban benar</label><select class="q-answer">' +
-    [0, 1, 2, 3].map(i => '<option value="' + i + '">Pilihan ' + "ABCD"[i] + "</option>").join("") +
+    [0, 1, 2, 3, 4].map(i => '<option value="' + i + '">Pilihan ' + "ABCDE"[i] + "</option>").join("") +
     "</select></div>" +
     '<button type="button" class="btn small danger q-remove">Hapus Soal Ini</button></div>';
 }
@@ -738,7 +738,7 @@ function finalizeImportedSoal(list) {
     r.errors = r.errors || [];
     if (!r.pertanyaan) r.errors.push("pertanyaan kosong");
     if (r.pilihan.length < 2) r.errors.push("pilihan minimal 2");
-    if (r.pilihan.length > 4) r.errors.push("pilihan maksimal 4 (LMS ini 4 pilihan)");
+    if (r.pilihan.length > 5) r.errors.push("pilihan maksimal 5 (A-E)");
     if (r.pilihan.some(p => !p)) r.errors.push("ada pilihan kosong");
     if (!(r.jawaban >= 0 && r.jawaban < r.pilihan.length)) r.errors.push("jawaban benar tidak ditemukan");
     r.valid = r.errors.length === 0;
@@ -818,17 +818,17 @@ function parseAikenSoal(text) {
   lines.forEach(raw => {
     const line = raw.trim();
     if (!line) return;
-    const ans = line.match(/^ANSWER\s*:\s*([A-Da-d])\s*$/i);
+    const ans = line.match(/^ANSWER\s*:\s*([A-Ea-e])\s*$/i);
     if (ans) {
       out.push({ pertanyaan: question.join(" "), pilihan: options,
-                 jawaban: "ABCD".indexOf(ans[1].toUpperCase()) });
+                 jawaban: "ABCDE".indexOf(ans[1].toUpperCase()) });
       question = []; options = []; seenOption = false;
       return;
     }
-    const opt = line.match(/^([A-Da-d])[.)]\s+(.+)$/);
+    const opt = line.match(/^([A-Ea-e])[.)]\s+(.+)$/);
     if (opt && (seenOption || question.length)) {
       seenOption = true;
-      options["ABCD".indexOf(opt[1].toUpperCase())] = opt[2].trim();
+      options["ABCDE".indexOf(opt[1].toUpperCase())] = opt[2].trim();
       return;
     }
     if (seenOption) flushIncomplete();
@@ -843,7 +843,7 @@ function parseCsvSoal(text) {
   const norm = s => String(s || "").toLowerCase().replace(/[\s_-]+/g, "");
   const head = raw[0].map(norm);
   const find = names => head.findIndex(h => names.includes(h));
-  let map = { pertanyaan: 0, a: 1, b: 2, c: 3, d: 4, jawaban: 5 };
+  let map = { pertanyaan: 0, a: 1, b: 2, c: 3, d: 4, e: 5, jawaban: 6 };
   let start = 0;
   const found = {
     pertanyaan: find(["pertanyaan", "soal", "question"]),
@@ -851,19 +851,21 @@ function parseCsvSoal(text) {
     b: find(["pilihanb", "opsib", "b", "pilihan2", "opsi2"]),
     c: find(["pilihanc", "opsic", "c", "pilihan3", "opsi3"]),
     d: find(["pilihand", "opsid", "d", "pilihan4", "opsi4"]),
+    e: find(["pilihane", "opsie", "e", "pilihan5", "opsi5"]),
     jawaban: find(["jawaban", "kunci", "kuncijawaban", "answer", "jawabanbenar"])
   };
   if (found.pertanyaan >= 0 || found.jawaban >= 0) {
     Object.keys(found).forEach(k => { if (found[k] >= 0) map[k] = found[k]; });
+    if (found.e < 0) map.e = -1; // CSV lama 4 pilihan: jangan baca kolom jawaban sebagai pilihan E
     start = 1;
   }
   return finalizeImportedSoal(raw.slice(start).map(cols => {
     const get = k => String(cols[map[k]] == null ? "" : cols[map[k]]).trim();
-    const pilihan = [get("a"), get("b"), get("c"), get("d")];
+    const pilihan = [get("a"), get("b"), get("c"), get("d"), get("e")];
     const kunci = get("jawaban");
     let jawaban = -1;
-    if (/^[A-Da-d]$/.test(kunci)) jawaban = "ABCD".indexOf(kunci.toUpperCase());
-    else if (/^[1-4]$/.test(kunci)) jawaban = Number(kunci) - 1;
+    if (/^[A-Ea-e]$/.test(kunci)) jawaban = "ABCDE".indexOf(kunci.toUpperCase());
+    else if (/^[1-5]$/.test(kunci)) jawaban = Number(kunci) - 1;
     else if (kunci) jawaban = pilihan.findIndex(p => p.toLowerCase() === kunci.toLowerCase());
     return { pertanyaan: get("pertanyaan"), pilihan: pilihan, jawaban: jawaban };
   }));
@@ -883,20 +885,20 @@ function parseImportSoal(text, format) {
 const TEMPLATE_SOAL = {
   gift: ["template-soal-gift.txt",
     "::Keselamatan Kerja:: Apa yang wajib dipakai di area kerja berisiko? {\n" +
-    "=APD sesuai area kerja\n~Sandal jepit\n~Pakaian bebas tanpa aturan\n~Tidak perlu apa-apa\n}\n\n" +
+    "=APD sesuai area kerja\n~Sandal jepit\n~Pakaian bebas tanpa aturan\n~Tidak perlu apa-apa\n~Sepatu bebas tanpa aturan\n}\n\n" +
     "::Kondisi Tidak Aman:: Jika menemukan kondisi tidak aman, tindakan yang benar adalah... {\n" +
-    "~Diam saja\n=Melapor ke pembimbing\n~Memperbaiki sendiri tanpa izin\n~Pulang lebih awal\n}\n"],
+    "~Diam saja\n=Melapor ke pembimbing\n~Memperbaiki sendiri tanpa izin\n~Pulang lebih awal\n~Mengabaikan dan lanjut bekerja\n}\n"],
   aiken: ["template-soal-aiken.txt",
     "Apa yang wajib dipakai di area kerja berisiko?\n" +
-    "A. APD sesuai area kerja\nB. Sandal jepit\nC. Pakaian bebas tanpa aturan\nD. Tidak perlu apa-apa\n" +
+    "A. APD sesuai area kerja\nB. Sandal jepit\nC. Pakaian bebas tanpa aturan\nD. Tidak perlu apa-apa\nE. Sepatu bebas tanpa aturan\n" +
     "ANSWER: A\n\n" +
     "Jika menemukan kondisi tidak aman, tindakan yang benar adalah...\n" +
-    "A. Diam saja\nB. Melapor ke pembimbing\nC. Memperbaiki sendiri tanpa izin\nD. Pulang lebih awal\n" +
+    "A. Diam saja\nB. Melapor ke pembimbing\nC. Memperbaiki sendiri tanpa izin\nD. Pulang lebih awal\nE. Mengabaikan dan lanjut bekerja\n" +
     "ANSWER: B\n"],
   csv: ["template-soal.csv",
-    "\uFEFFpertanyaan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,jawaban\n" +
-    "\"Apa yang wajib dipakai di area kerja berisiko?\",APD sesuai area kerja,Sandal jepit,Pakaian bebas tanpa aturan,Tidak perlu apa-apa,A\n" +
-    "\"Jika menemukan kondisi tidak aman, tindakan yang benar adalah...\",Diam saja,Melapor ke pembimbing,Memperbaiki sendiri tanpa izin,Pulang lebih awal,B\n"]
+    "\uFEFFpertanyaan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,pilihan_e,jawaban\n" +
+    "\"Apa yang wajib dipakai di area kerja berisiko?\",APD sesuai area kerja,Sandal jepit,Pakaian bebas tanpa aturan,Tidak perlu apa-apa,Sepatu bebas tanpa aturan,A\n" +
+    "\"Jika menemukan kondisi tidak aman, tindakan yang benar adalah...\",Diam saja,Melapor ke pembimbing,Memperbaiki sendiri tanpa izin,Pulang lebih awal,Mengabaikan dan lanjut bekerja,B\n"]
 };
 function downloadSoalTemplate(kind) {
   const t = TEMPLATE_SOAL[kind];
@@ -919,8 +921,8 @@ function importSoalPreviewHTML() {
     '<div class="tablewrap" style="max-height:360px;overflow:auto"><table><thead><tr>' +
     "<th>No</th><th>Pertanyaan</th><th>Pilihan</th><th>Kunci</th><th>Status</th></tr></thead><tbody>" +
     importSoalRows.slice(0, 100).map(r => "<tr><td>" + r.no + "</td><td>" + esc(r.pertanyaan || "-") +
-      "</td><td>" + r.pilihan.map((p, i) => "ABCD"[i] + ". " + esc(p)).join("<br>") + "</td><td>" +
-      (r.jawaban >= 0 ? "<b>" + "ABCD"[r.jawaban] + "</b>" : "-") + "</td><td>" +
+      "</td><td>" + r.pilihan.map((p, i) => "ABCDE"[i] + ". " + esc(p)).join("<br>") + "</td><td>" +
+      (r.jawaban >= 0 ? "<b>" + "ABCDE"[r.jawaban] + "</b>" : "-") + "</td><td>" +
       (r.valid ? '<span class="badge green">Siap</span>' : '<span class="badge">' + esc(r.errors.join("; ")) + "</span>") +
       "</td></tr>").join("") + "</tbody></table></div>" +
     (importSoalRows.length > 100 ? '<p class="muted small">Menampilkan 100 soal pertama dari ' + importSoalRows.length + " soal.</p>" : "");
@@ -933,11 +935,11 @@ function importSoalCardHTML(materiOpts) {
   return '<div class="card" style="margin-bottom:16px"><h2>Import Soal Kuis</h2>' +
     '<p class="muted small">Impor banyak soal pilihan ganda sekaligus seperti di Moodle: format ' +
     "<b>GIFT</b>, <b>Aiken</b>, atau <b>CSV</b>. Unggah file atau tempel teks, periksa pratinjau, " +
-    "lalu masukkan ke kuis baru atau kuis yang sudah ada. Maksimal 4 pilihan per soal, tepat 1 jawaban benar.</p>" +
+    "lalu masukkan ke kuis baru atau kuis yang sudah ada. Maksimal 5 pilihan (A-E) per soal, tepat 1 jawaban benar.</p>" +
     '<div class="item" style="margin-bottom:14px"><div class="meta">Contoh GIFT · Aiken · CSV</div>' +
-    '<pre style="margin:0;overflow:auto;font-size:.8rem">::Judul:: Pertanyaan? {=jawaban benar ~salah ~salah ~salah}\n\n' +
-    "Pertanyaan?\nA. pilihan A\nB. pilihan B\nC. pilihan C\nD. pilihan D\nANSWER: A\n\n" +
-    "pertanyaan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,jawaban</pre></div>" +
+    '<pre style="margin:0;overflow:auto;font-size:.8rem">::Judul:: Pertanyaan? {=jawaban benar ~salah ~salah ~salah ~salah}\n\n' +
+    "Pertanyaan?\nA. pilihan A\nB. pilihan B\nC. pilihan C\nD. pilihan D\nE. pilihan E\nANSWER: A\n\n" +
+    "pertanyaan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,pilihan_e,jawaban</pre></div>" +
     '<div class="row">' +
     '<div class="field"><label for="iqFormat">Format</label><select id="iqFormat">' +
     '<option value="otomatis" selected>Otomatis (deteksi)</option><option value="gift">GIFT Moodle</option>' +
@@ -1151,7 +1153,7 @@ function viewKuis() {
         const pilihan = [...b.querySelectorAll(".q-opt")].map(i => i.value.trim());
         const jawaban = Number(b.querySelector(".q-answer").value);
         if (!pertanyaan || pilihan.some(p => !p)) {
-          toast("Semua pertanyaan dan 4 pilihan jawaban wajib diisi.", true); return;
+          toast("Semua pertanyaan dan 5 pilihan jawaban (A-E) wajib diisi.", true); return;
         }
         soals.push({ pertanyaan: pertanyaan, pilihan: pilihan, jawaban: jawaban });
       }
@@ -1194,7 +1196,7 @@ function viewKerjakanKuis() {
       '<div class="soal-block"><h3>' + (i + 1) + ". " + esc(s.pertanyaan) + "</h3>" +
       '<div class="pilihan">' + (Array.isArray(s.pilihan) ? s.pilihan : []).map((p, j) =>
         '<label><input type="radio" name="soal-' + i + '" value="' + j + '" required>' +
-        "<span><b>" + "ABCD"[j] + ".</b> " + esc(p) + "</span></label>").join("") +
+        "<span><b>" + "ABCDE"[j] + ".</b> " + esc(p) + "</span></label>").join("") +
       "</div></div>").join("") +
     '<div class="actions"><button type="button" class="btn" id="btnBatalKuis">Batal</button>' +
     '<button class="btn primary" type="submit">Kirim Jawaban</button></div></form></div>';

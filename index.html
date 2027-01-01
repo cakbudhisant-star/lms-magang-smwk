@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LMS Magang — SMK Wahana Karya Surabaya</title>
-<meta name="description" content="LMS Magang SMK Wahana Karya Surabaya: materi, kuis, jurnal harian, absensi GPS, laporan mingguan, dan penilaian magang siswa.">
+<title>E-Learning — SMK Wahana Karya Surabaya</title>
+<meta name="description" content="E-Learning SMK Wahana Karya Surabaya: materi, kuis, jurnal harian, absensi GPS, laporan mingguan, dan penilaian magang siswa.">
 <style>
 :root{
   --bg:#0c0d0f; --panel:#15171a; --panel2:#1c1f24; --line:#2b2f36;
@@ -110,7 +110,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);f
   <div class="wrap topbar">
     <img src="logo-smwk.png" alt="Logo SMK Wahana Karya" style="width:52px;height:52px;object-fit:contain">
     <div class="brand">
-      <h1>LMS Magang</h1>
+      <h1>E-Learning</h1>
       <p>SMK Wahana Karya Surabaya &middot; Multimedia &amp; Teknik Pemesinan</p>
     </div>
     <div class="spacer"></div>
@@ -129,7 +129,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);f
 </div>
 
 <footer>
-  <div class="wrap">LMS Magang SMK Wahana Karya Surabaya — materi, kuis, jurnal harian, absensi GPS, laporan mingguan, dan penilaian magang siswa.</div>
+  <div class="wrap">E-Learning SMK Wahana Karya Surabaya — materi, kuis, jurnal harian, absensi GPS, laporan mingguan, dan penilaian magang siswa.</div>
 </footer>
 <div class="hazard"></div>
 <div id="toast" role="status"></div>
@@ -157,6 +157,12 @@ let lastKuisResult = null;
 let gpsPos = null;
 let jurnalFoto = null;      // {dataUrl} hasil kompres foto jurnal
 let rekapKelas = "";
+let importRows = [];        // hasil pratinjau import (password hanya di memori, tidak ditampilkan)
+let importResults = [];     // laporan import per baris (tanpa password)
+let importBusy = false;
+let importSoalRows = [];    // hasil pratinjau import soal
+let importSoalResult = "";  // ringkasan hasil import soal
+let importSoalBusy = false;
 
 function emptyDB() {
   return { profiles: [], kelas: [], materi: [], materi_selesai: [], jurnal: [],
@@ -487,7 +493,7 @@ function renderAuth() {
   if (ONLINE) {
     app.innerHTML =
       '<div class="authbox"><div class="card">' +
-      "<h2>Masuk LMS Magang</h2>" +
+      "<h2>Masuk E-Learning</h2>" +
       '<p class="muted">Masuk dengan email dan password yang diberikan admin sekolah.</p>' +
       '<form id="formLogin">' +
       '<div class="field"><label for="loginEmail">Email</label>' +
@@ -616,7 +622,7 @@ function dashHead() {
     ' <span class="badge">' + roleLabel(me.role) + "</span></h2>" +
     '<p class="muted" style="margin:0">' +
     (me.kelas ? "Kelas " + esc(me.kelas) + " · " : "") + (me.jurusan ? esc(me.jurusan) + " · " : "") +
-    "LMS Magang SMK Wahana Karya Surabaya</p></div>";
+    "E-Learning SMK Wahana Karya Surabaya</p></div>";
 }
 
 /* ============ Materi ============ */
@@ -712,6 +718,348 @@ function soalBlockHTML(n) {
     "</select></div>" +
     '<button type="button" class="btn small danger q-remove">Hapus Soal Ini</button></div>';
 }
+/* ---- Import soal kuis: GIFT Moodle, Aiken, CSV ---- */
+function cleanImportedText(s) {
+  return String(s == null ? "" : s)
+    .replace(/^\s*\[(html|markdown|moodle|plain)\]\s*/i, "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/\\([~=#{}\\:])/g, "$1")
+    .replace(/\s+/g, " ").trim();
+}
+function finalizeImportedSoal(list) {
+  return list.map((r, i) => {
+    r.no = i + 1;
+    r.pertanyaan = cleanImportedText(r.pertanyaan);
+    r.pilihan = (r.pilihan || []).map(cleanImportedText);
+    while (r.pilihan.length && !r.pilihan[r.pilihan.length - 1]) r.pilihan.pop();
+    r.errors = r.errors || [];
+    if (!r.pertanyaan) r.errors.push("pertanyaan kosong");
+    if (r.pilihan.length < 2) r.errors.push("pilihan minimal 2");
+    if (r.pilihan.length > 4) r.errors.push("pilihan maksimal 4 (LMS ini 4 pilihan)");
+    if (r.pilihan.some(p => !p)) r.errors.push("ada pilihan kosong");
+    if (!(r.jawaban >= 0 && r.jawaban < r.pilihan.length)) r.errors.push("jawaban benar tidak ditemukan");
+    r.valid = r.errors.length === 0;
+    return r;
+  });
+}
+function parseGiftSoal(text) {
+  const src = String(text || "").replace(/^\uFEFF/, "")
+    .split(/\r?\n/).filter(l => !/^\s*\$CATEGORY:/i.test(l)).join("\n");
+  const chunks = src.split(/\n\s*\n/).map(c => c.trim()).filter(c => c && !c.startsWith("//"));
+  const out = [];
+  chunks.forEach(chunk => {
+    const open = chunk.indexOf("{"), close = chunk.lastIndexOf("}");
+    if (open < 0 || close < open) {
+      out.push({ pertanyaan: chunk.split("\n")[0], pilihan: [], jawaban: -1,
+                 errors: ["format GIFT tidak lengkap (kurung { } jawaban tidak ditemukan)"] });
+      return;
+    }
+    let question = chunk.slice(0, open).trim();
+    const titleMatch = question.match(/^::([\s\S]*?)::\s*([\s\S]*)$/);
+    if (titleMatch) question = titleMatch[2].trim() || titleMatch[1].trim();
+    const inside = chunk.slice(open + 1, close).trim();
+    if (/^(TRUE|T)$/i.test(inside)) {
+      out.push({ pertanyaan: question, pilihan: ["Benar", "Salah"], jawaban: 0 }); return;
+    }
+    if (/^(FALSE|F)$/i.test(inside)) {
+      out.push({ pertanyaan: question, pilihan: ["Benar", "Salah"], jawaban: 1 }); return;
+    }
+    if (inside.startsWith("#")) {
+      out.push({ pertanyaan: question, pilihan: [], jawaban: -1,
+                 errors: ["soal numerik GIFT belum didukung"] }); return;
+    }
+    if (inside.includes("->")) {
+      out.push({ pertanyaan: question, pilihan: [], jawaban: -1,
+                 errors: ["soal menjodohkan GIFT belum didukung"] }); return;
+    }
+    const markers = [];
+    const re = /(^|[\s\n])([=~])(?:%(-?\d+(?:\.\d+)?)%)?/g;
+    let m;
+    while ((m = re.exec(inside)) !== null) {
+      markers.push({ marker: m[2], weight: m[3] == null ? null : Number(m[3]),
+                     start: m.index + m[1].length, textStart: re.lastIndex });
+    }
+    const options = markers.map((mk, i) => {
+      const end = i + 1 < markers.length ? markers[i + 1].start : inside.length;
+      let t = inside.slice(mk.textStart, end);
+      const fb = t.search(/(^|\s)#/);
+      if (fb >= 0) t = t.slice(0, fb);
+      return { text: t.trim(), marker: mk.marker, weight: mk.weight };
+    }).filter(o => o.text !== "" || o.marker);
+    const errors = [];
+    if (!options.some(o => o.marker === "~")) {
+      errors.push("soal isian singkat GIFT belum didukung (perlu pilihan ~salah)");
+    }
+    if (options.some(o => o.weight != null && o.weight > 0 && o.weight < 100)) {
+      errors.push("jawaban sebagian (partial credit) belum didukung");
+    }
+    const correct = options.map((o, i) =>
+      (o.marker === "=" || o.weight === 100) ? i : -1).filter(i => i >= 0);
+    if (correct.length !== 1) errors.push("harus tepat 1 jawaban benar (=)");
+    out.push({ pertanyaan: question, pilihan: options.map(o => o.text),
+               jawaban: correct.length === 1 ? correct[0] : -1, errors: errors });
+  });
+  return finalizeImportedSoal(out);
+}
+function parseAikenSoal(text) {
+  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+  const out = [];
+  let question = [], options = [], seenOption = false;
+  const flushIncomplete = () => {
+    if (question.length || options.length) {
+      out.push({ pertanyaan: question.join(" "), pilihan: options, jawaban: -1,
+                 errors: ["baris ANSWER: tidak ditemukan"] });
+    }
+    question = []; options = []; seenOption = false;
+  };
+  lines.forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const ans = line.match(/^ANSWER\s*:\s*([A-Da-d])\s*$/i);
+    if (ans) {
+      out.push({ pertanyaan: question.join(" "), pilihan: options,
+                 jawaban: "ABCD".indexOf(ans[1].toUpperCase()) });
+      question = []; options = []; seenOption = false;
+      return;
+    }
+    const opt = line.match(/^([A-Da-d])[.)]\s+(.+)$/);
+    if (opt && (seenOption || question.length)) {
+      seenOption = true;
+      options["ABCD".indexOf(opt[1].toUpperCase())] = opt[2].trim();
+      return;
+    }
+    if (seenOption) flushIncomplete();
+    question.push(line);
+  });
+  flushIncomplete();
+  return finalizeImportedSoal(out);
+}
+function parseCsvSoal(text) {
+  const raw = parseDelimited(text);
+  if (!raw.length) return [];
+  const norm = s => String(s || "").toLowerCase().replace(/[\s_-]+/g, "");
+  const head = raw[0].map(norm);
+  const find = names => head.findIndex(h => names.includes(h));
+  let map = { pertanyaan: 0, a: 1, b: 2, c: 3, d: 4, jawaban: 5 };
+  let start = 0;
+  const found = {
+    pertanyaan: find(["pertanyaan", "soal", "question"]),
+    a: find(["pilihana", "opsia", "a", "pilihan1", "opsi1"]),
+    b: find(["pilihanb", "opsib", "b", "pilihan2", "opsi2"]),
+    c: find(["pilihanc", "opsic", "c", "pilihan3", "opsi3"]),
+    d: find(["pilihand", "opsid", "d", "pilihan4", "opsi4"]),
+    jawaban: find(["jawaban", "kunci", "kuncijawaban", "answer", "jawabanbenar"])
+  };
+  if (found.pertanyaan >= 0 || found.jawaban >= 0) {
+    Object.keys(found).forEach(k => { if (found[k] >= 0) map[k] = found[k]; });
+    start = 1;
+  }
+  return finalizeImportedSoal(raw.slice(start).map(cols => {
+    const get = k => String(cols[map[k]] == null ? "" : cols[map[k]]).trim();
+    const pilihan = [get("a"), get("b"), get("c"), get("d")];
+    const kunci = get("jawaban");
+    let jawaban = -1;
+    if (/^[A-Da-d]$/.test(kunci)) jawaban = "ABCD".indexOf(kunci.toUpperCase());
+    else if (/^[1-4]$/.test(kunci)) jawaban = Number(kunci) - 1;
+    else if (kunci) jawaban = pilihan.findIndex(p => p.toLowerCase() === kunci.toLowerCase());
+    return { pertanyaan: get("pertanyaan"), pilihan: pilihan, jawaban: jawaban };
+  }));
+}
+function detectSoalFormat(text) {
+  const s = String(text || "");
+  if (/^\s*ANSWER\s*:/im.test(s)) return "aiken";
+  if (/\{[^{}]*[=~][^{}]*\}/.test(s) || /^\s*::.+::/m.test(s) || /\{(TRUE|FALSE|T|F)\}/i.test(s)) return "gift";
+  return "csv";
+}
+function parseImportSoal(text, format) {
+  const fmt = !format || format === "otomatis" ? detectSoalFormat(text) : format;
+  const rows = fmt === "gift" ? parseGiftSoal(text) : fmt === "aiken" ? parseAikenSoal(text) : parseCsvSoal(text);
+  rows.forEach(r => { r.format = fmt; });
+  return rows;
+}
+const TEMPLATE_SOAL = {
+  gift: ["template-soal-gift.txt",
+    "::Keselamatan Kerja:: Apa yang wajib dipakai di area kerja berisiko? {\n" +
+    "=APD sesuai area kerja\n~Sandal jepit\n~Pakaian bebas tanpa aturan\n~Tidak perlu apa-apa\n}\n\n" +
+    "::Kondisi Tidak Aman:: Jika menemukan kondisi tidak aman, tindakan yang benar adalah... {\n" +
+    "~Diam saja\n=Melapor ke pembimbing\n~Memperbaiki sendiri tanpa izin\n~Pulang lebih awal\n}\n"],
+  aiken: ["template-soal-aiken.txt",
+    "Apa yang wajib dipakai di area kerja berisiko?\n" +
+    "A. APD sesuai area kerja\nB. Sandal jepit\nC. Pakaian bebas tanpa aturan\nD. Tidak perlu apa-apa\n" +
+    "ANSWER: A\n\n" +
+    "Jika menemukan kondisi tidak aman, tindakan yang benar adalah...\n" +
+    "A. Diam saja\nB. Melapor ke pembimbing\nC. Memperbaiki sendiri tanpa izin\nD. Pulang lebih awal\n" +
+    "ANSWER: B\n"],
+  csv: ["template-soal.csv",
+    "\uFEFFpertanyaan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,jawaban\n" +
+    "\"Apa yang wajib dipakai di area kerja berisiko?\",APD sesuai area kerja,Sandal jepit,Pakaian bebas tanpa aturan,Tidak perlu apa-apa,A\n" +
+    "\"Jika menemukan kondisi tidak aman, tindakan yang benar adalah...\",Diam saja,Melapor ke pembimbing,Memperbaiki sendiri tanpa izin,Pulang lebih awal,B\n"]
+};
+function downloadSoalTemplate(kind) {
+  const t = TEMPLATE_SOAL[kind];
+  if (!t) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([t[1]], { type: "text/plain;charset=utf-8" }));
+  a.download = t[0];
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Template " + kind.toUpperCase() + " diunduh.");
+}
+function importSoalPreviewHTML() {
+  if (!importSoalRows.length) return "";
+  const valid = importSoalRows.filter(r => r.valid).length;
+  const fmt = (importSoalRows[0].format || "").toUpperCase();
+  return '<div class="banner' + (valid === importSoalRows.length ? " online" : "") + '" style="margin:12px 0">' +
+    "Pratinjau format <b>" + esc(fmt) + "</b>: <b>" + importSoalRows.length + " soal</b> · siap import <b>" +
+    valid + "</b>" + (valid < importSoalRows.length
+      ? " · bermasalah <b>" + (importSoalRows.length - valid) + "</b> (tidak akan diimport)" : "") + "</div>" +
+    '<div class="tablewrap" style="max-height:360px;overflow:auto"><table><thead><tr>' +
+    "<th>No</th><th>Pertanyaan</th><th>Pilihan</th><th>Kunci</th><th>Status</th></tr></thead><tbody>" +
+    importSoalRows.slice(0, 100).map(r => "<tr><td>" + r.no + "</td><td>" + esc(r.pertanyaan || "-") +
+      "</td><td>" + r.pilihan.map((p, i) => "ABCD"[i] + ". " + esc(p)).join("<br>") + "</td><td>" +
+      (r.jawaban >= 0 ? "<b>" + "ABCD"[r.jawaban] + "</b>" : "-") + "</td><td>" +
+      (r.valid ? '<span class="badge green">Siap</span>' : '<span class="badge">' + esc(r.errors.join("; ")) + "</span>") +
+      "</td></tr>").join("") + "</tbody></table></div>" +
+    (importSoalRows.length > 100 ? '<p class="muted small">Menampilkan 100 soal pertama dari ' + importSoalRows.length + " soal.</p>" : "");
+}
+function importSoalCardHTML(materiOpts) {
+  const editable = DB.kuis.filter(k => me.role === "admin" || k.guru_id === me.id);
+  const existingOpts = editable.map(k =>
+    '<option value="' + esc(k.id) + '">' + esc(k.judul) + " (" +
+    DB.soal.filter(s => s.kuis_id === k.id).length + " soal)</option>").join("");
+  return '<div class="card" style="margin-bottom:16px"><h2>Import Soal Kuis</h2>' +
+    '<p class="muted small">Impor banyak soal pilihan ganda sekaligus seperti di Moodle: format ' +
+    "<b>GIFT</b>, <b>Aiken</b>, atau <b>CSV</b>. Unggah file atau tempel teks, periksa pratinjau, " +
+    "lalu masukkan ke kuis baru atau kuis yang sudah ada. Maksimal 4 pilihan per soal, tepat 1 jawaban benar.</p>" +
+    '<div class="item" style="margin-bottom:14px"><div class="meta">Contoh GIFT · Aiken · CSV</div>' +
+    '<pre style="margin:0;overflow:auto;font-size:.8rem">::Judul:: Pertanyaan? {=jawaban benar ~salah ~salah ~salah}\n\n' +
+    "Pertanyaan?\nA. pilihan A\nB. pilihan B\nC. pilihan C\nD. pilihan D\nANSWER: A\n\n" +
+    "pertanyaan,pilihan_a,pilihan_b,pilihan_c,pilihan_d,jawaban</pre></div>" +
+    '<div class="row">' +
+    '<div class="field"><label for="iqFormat">Format</label><select id="iqFormat">' +
+    '<option value="otomatis" selected>Otomatis (deteksi)</option><option value="gift">GIFT Moodle</option>' +
+    '<option value="aiken">Aiken</option><option value="csv">CSV</option></select></div>' +
+    '<div class="field"><label for="iqFile">File soal (.txt/.gift/.csv)</label>' +
+    '<input id="iqFile" type="file" accept=".txt,.gift,.csv,.tsv,text/plain,text/csv"></div>' +
+    '<div class="field"><label for="iqTarget">Masukkan ke</label><select id="iqTarget">' +
+    '<option value="baru" selected>Kuis baru</option>' +
+    (existingOpts ? '<option value="existing">Kuis yang sudah ada</option>' : "") + "</select></div></div>" +
+    '<div id="iqNewFields"><div class="field"><label for="iqJudul">Judul kuis baru</label>' +
+    '<input id="iqJudul" placeholder="Contoh: Kuis Keselamatan Kerja"></div><div class="row">' +
+    '<div class="field"><label for="iqKelas">Kelas</label><select id="iqKelas">' + kelasOptions(me.kelas || "", true) + "</select></div>" +
+    '<div class="field"><label for="iqJurusan">Jurusan</label><select id="iqJurusan">' + jurusanOptions(me.jurusan || "", true) + "</select></div>" +
+    '<div class="field"><label for="iqMateri">Materi terkait (opsional)</label><select id="iqMateri">' + materiOpts + "</select></div>" +
+    "</div></div>" +
+    (existingOpts
+      ? '<div id="iqExistingField" class="field hidden"><label for="iqExisting">Pilih kuis tujuan</label>' +
+        '<select id="iqExisting">' + existingOpts + "</select></div>" : "") +
+    '<div class="field"><label for="iqText">Atau tempel soal di sini</label>' +
+    '<textarea id="iqText" rows="8" spellcheck="false" placeholder="Tempel soal format GIFT, Aiken, atau CSV di sini…"></textarea></div>' +
+    '<div class="actions" style="margin-top:0">' +
+    '<button type="button" class="btn" data-iq-template="gift">Template GIFT</button>' +
+    '<button type="button" class="btn" data-iq-template="aiken">Template Aiken</button>' +
+    '<button type="button" class="btn" data-iq-template="csv">Template CSV</button>' +
+    '<button type="button" class="btn" id="btnIqPreview">Pratinjau</button>' +
+    '<button type="button" class="btn primary" id="btnIqImport" disabled>Import Soal</button></div>' +
+    '<div id="iqPreview"></div>' +
+    (importSoalResult ? '<div class="banner online" style="margin-top:12px">' + esc(importSoalResult) + "</div>" : "") +
+    "</div>";
+}
+function bindImportSoal() {
+  const textEl = document.getElementById("iqText");
+  if (!textEl) return;
+  const formatEl = document.getElementById("iqFormat");
+  const previewEl = document.getElementById("iqPreview");
+  const btn = document.getElementById("btnIqImport");
+  const targetEl = document.getElementById("iqTarget");
+  const refresh = () => {
+    importSoalRows = textEl.value.trim() ? parseImportSoal(textEl.value, formatEl.value) : [];
+    previewEl.innerHTML = importSoalPreviewHTML();
+    btn.disabled = importSoalBusy || !importSoalRows.some(r => r.valid);
+  };
+  const syncTarget = () => {
+    const existing = targetEl.value === "existing";
+    document.getElementById("iqNewFields").classList.toggle("hidden", existing);
+    const ef = document.getElementById("iqExistingField");
+    if (ef) ef.classList.toggle("hidden", !existing);
+  };
+  textEl.addEventListener("input", refresh);
+  formatEl.addEventListener("change", refresh);
+  targetEl.addEventListener("change", syncTarget);
+  document.getElementById("btnIqPreview").addEventListener("click", refresh);
+  app.querySelectorAll("[data-iq-template]").forEach(b =>
+    b.addEventListener("click", () => downloadSoalTemplate(b.dataset.iqTemplate)));
+  document.getElementById("iqFile").addEventListener("change", async ev => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (!/\.(txt|gift|csv|tsv)$/i.test(file.name)) {
+      toast("File soal harus .txt, .gift, atau .csv.", true);
+      ev.target.value = "";
+      return;
+    }
+    try {
+      textEl.value = await file.text();
+      refresh();
+      toast("File dibaca: " + importSoalRows.length + " soal. Periksa pratinjau lalu klik Import Soal.");
+    } catch (e) { toast("Gagal membaca file: " + e.message, true); }
+  });
+  btn.addEventListener("click", async () => {
+    if (importSoalBusy) return;
+    const valid = importSoalRows.filter(r => r.valid);
+    if (!valid.length) { toast("Belum ada soal valid untuk diimport.", true); return; }
+    const existing = targetEl.value === "existing";
+    let kuisId = existing ? document.getElementById("iqExisting").value : "";
+    let kuisJudul = existing
+      ? ((DB.kuis.find(k => k.id === kuisId) || {}).judul || "kuis tujuan")
+      : document.getElementById("iqJudul").value.trim();
+    if (!existing && !kuisJudul) { toast("Judul kuis baru wajib diisi.", true); return; }
+    if (existing && !kuisId) { toast("Pilih kuis tujuan dulu.", true); return; }
+    if (!confirm("Import " + valid.length + " soal ke " +
+                 (existing ? "kuis “" + kuisJudul + "”" : "kuis baru “" + kuisJudul + "”") + "?")) return;
+    importSoalBusy = true;
+    btn.disabled = true;
+    let inserted = 0, failed = 0, firstError = "";
+    try {
+      if (!existing) {
+        const kuis = await dbInsert("kuis", {
+          judul: kuisJudul,
+          kelas: document.getElementById("iqKelas").value,
+          jurusan: document.getElementById("iqJurusan").value,
+          materi_id: document.getElementById("iqMateri").value || null,
+          guru_id: me.id
+        });
+        kuisId = kuis.id;
+      }
+      for (let i = 0; i < valid.length; i++) {
+        btn.textContent = "Mengimport " + (i + 1) + "/" + valid.length + "…";
+        try {
+          await dbInsert("soal", { kuis_id: kuisId, pertanyaan: valid[i].pertanyaan,
+                                   pilihan: valid[i].pilihan, jawaban: valid[i].jawaban });
+          inserted++;
+        } catch (e) {
+          failed++;
+          if (!firstError) firstError = e.message;
+        }
+      }
+      importSoalResult = "Import selesai: " + inserted + " soal masuk ke kuis “" + kuisJudul + "”" +
+        (failed ? ", " + failed + " gagal (" + firstError + ")" : "") + ".";
+      toast(importSoalResult, failed > 0);
+    } catch (e) {
+      importSoalResult = "Import gagal sebelum soal masuk: " + e.message;
+      toast(importSoalResult, true);
+    } finally {
+      importSoalBusy = false;
+      importSoalRows = [];
+      renderApp();
+    }
+  });
+  syncTarget();
+  refresh();
+}
+
 function viewKuis() {
   if (takingKuisId) return viewKerjakanKuis();
   const canEdit = me.role === "guru" || me.role === "admin";
@@ -730,7 +1078,7 @@ function viewKuis() {
       '<div id="soalList">' + soalBlockHTML(1) + "</div>" +
       '<div class="actions"><button type="button" class="btn" id="btnTambahSoal">+ Tambah Soal</button>' +
       '<button class="btn primary" type="submit">Terbitkan Kuis</button></div>' +
-      "</form></div>";
+      "</form></div>" + importSoalCardHTML(materiOpts);
   }
   let list = DB.kuis;
   if (me.role === "siswa") {
@@ -777,6 +1125,7 @@ function viewKuis() {
     "</div>" + hasilHTML;
 
   if (canEdit) {
+    bindImportSoal();
     const soalList = document.getElementById("soalList");
     const bindRemove = () => soalList.querySelectorAll(".q-remove").forEach(b => {
       b.onclick = () => {
@@ -1234,6 +1583,264 @@ function viewRekap() {
   });
 }
 
+/* ============ Import siswa/guru (Admin) ============ */
+function canonicalJurusan(v) {
+  const s = String(v || "").trim().toLowerCase();
+  if (s === "multimedia" || s === "mm" || s.includes("multimedia")) return "Multimedia";
+  if (s === "teknik pemesinan" || s === "tp" || s.includes("pemesinan")) return "Teknik Pemesinan";
+  return "";
+}
+function detectDelimiter(text) {
+  const first = String(text || "").split(/\r?\n/).find(l => l.trim()) || "";
+  const counts = [",", ";", "\t"].map(d => [d, first.split(d).length - 1]);
+  counts.sort((a, b) => b[1] - a[1]);
+  return counts[0][1] > 0 ? counts[0][0] : ",";
+}
+function parseDelimited(text) {
+  const delim = detectDelimiter(text);
+  const rows = [];
+  let row = [], cell = "", inQuotes = false;
+  const src = String(text || "").replace(/^\uFEFF/, "");
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i], next = src[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"' && cell.trim() === "") {
+      inQuotes = true; cell = "";
+    } else if (ch === delim) {
+      row.push(cell.trim()); cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && next === "\n") i++;
+      row.push(cell.trim()); cell = "";
+      if (row.some(c => c !== "")) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell.trim());
+  if (row.some(c => c !== "")) rows.push(row);
+  return rows;
+}
+function parseImportText(text) {
+  const raw = parseDelimited(text);
+  if (!raw.length) return [];
+  const norm = s => String(s || "").toLowerCase().replace(/[\s_-]+/g, "");
+  const aliases = {
+    nama: ["nama", "namalengkap", "name", "namasiswa", "namaguru"],
+    email: ["email", "surel", "username", "user"],
+    password: ["password", "katasandi", "sandi", "pass"],
+    kelas: ["kelas", "class", "rombel"],
+    jurusan: ["jurusan", "kompetensikeahlian", "programkeahlian"]
+  };
+  let map = { nama: 0, email: 1, password: 2, kelas: 3, jurusan: 4 };
+  let start = 0;
+  const head = raw[0].map(norm);
+  const found = {};
+  Object.keys(aliases).forEach(k => {
+    const idx = head.findIndex(h => aliases[k].includes(h));
+    if (idx >= 0) found[k] = idx;
+  });
+  if (Object.keys(found).length >= 2) { map = Object.assign({}, map, found); start = 1; }
+  const existing = new Set(DB.profiles.map(p => String(p.email || "").toLowerCase()).filter(Boolean));
+  const seen = new Set();
+  return raw.slice(start).map((cols, i) => {
+    const get = k => String(cols[map[k]] == null ? "" : cols[map[k]]).trim();
+    const r = {
+      line: start + i + 1, nama: get("nama"), email: get("email").toLowerCase(),
+      password: get("password"), kelas: get("kelas"), jurusan: canonicalJurusan(get("jurusan")),
+      jurusanAsli: get("jurusan"), errors: []
+    };
+    if (!r.nama) r.errors.push("nama kosong");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) r.errors.push("email tidak valid");
+    if (r.password.length < 6) r.errors.push("password minimal 6 karakter");
+    if (!r.kelas) r.errors.push("kelas kosong");
+    if (!r.jurusan) r.errors.push("jurusan harus Multimedia atau Teknik Pemesinan");
+    if (r.email && seen.has(r.email)) r.errors.push("email dobel di file");
+    if (r.email && existing.has(r.email)) r.errors.push("email sudah terdaftar");
+    if (r.email) seen.add(r.email);
+    r.valid = r.errors.length === 0;
+    return r;
+  });
+}
+function importPreviewHTML() {
+  if (!importRows.length) return "";
+  const valid = importRows.filter(r => r.valid).length;
+  const invalid = importRows.length - valid;
+  const shown = importRows.slice(0, 100);
+  return '<div class="banner' + (invalid ? "" : " online") + '" style="margin:12px 0">' +
+    "Pratinjau: <b>" + importRows.length + " baris</b> · siap import <b>" + valid + "</b>" +
+    (invalid ? " · bermasalah <b>" + invalid + "</b> (tidak akan diimport)" : "") + "</div>" +
+    '<div class="tablewrap" style="max-height:340px;overflow:auto"><table><thead><tr>' +
+    "<th>Baris</th><th>Nama</th><th>Email</th><th>Kelas</th><th>Jurusan</th><th>Status</th></tr></thead><tbody>" +
+    shown.map(r => "<tr><td>" + r.line + "</td><td>" + esc(r.nama || "-") + "</td><td>" + esc(r.email || "-") +
+      "</td><td>" + esc(r.kelas || "-") + "</td><td>" + esc(r.jurusan || r.jurusanAsli || "-") + "</td><td>" +
+      (r.valid ? '<span class="badge green">Siap</span>' : '<span class="badge">' + esc(r.errors.join("; ")) + "</span>") +
+      "</td></tr>").join("") + "</tbody></table></div>" +
+    (importRows.length > shown.length ? '<p class="muted small">Menampilkan 100 baris pertama dari ' + importRows.length + " baris.</p>" : "");
+}
+function importResultsHTML() {
+  if (!importResults.length) return "";
+  const ok = importResults.filter(r => r.ok).length;
+  return '<div class="banner' + (ok === importResults.length ? " online" : "") + '" style="margin:12px 0">' +
+    "Hasil import: <b>" + ok + " berhasil</b> dari " + importResults.length + " baris.</div>" +
+    '<div class="tablewrap" style="max-height:340px;overflow:auto"><table><thead><tr>' +
+    "<th>Baris</th><th>Nama</th><th>Email</th><th>Hasil</th></tr></thead><tbody>" +
+    importResults.map(r => "<tr><td>" + r.line + "</td><td>" + esc(r.nama || "-") + "</td><td>" + esc(r.email || "-") +
+      "</td><td>" + (r.ok ? '<span class="badge green">Berhasil</span> ' : '<span class="badge">Gagal</span> ') +
+      esc(r.message) + "</td></tr>").join("") + "</tbody></table></div>";
+}
+function downloadImportTemplate() {
+  const csv = "\uFEFFnama,email,password,kelas,jurusan\n" +
+    "Siswa Contoh 1,siswa.contoh1@sekolah.sch.id,ganti-password-ini,XI Multimedia 1,Multimedia\n" +
+    "Siswa Contoh 2,siswa.contoh2@sekolah.sch.id,ganti-password-ini,XI Teknik Pemesinan 1,Teknik Pemesinan\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "template-import-lms.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Template CSV diunduh.");
+}
+async function signupDirect(row) {
+  // Sengaja fetch langsung dengan anon key (bukan api()): sesi admin tidak
+  // boleh tertimpa sesi akun baru, dan token balasan signup tidak disimpan.
+  const res = await fetch(BASE + "/auth/v1/signup", {
+    method: "POST",
+    headers: { "apikey": CFG.supabaseAnonKey, "Authorization": "Bearer " + CFG.supabaseAnonKey,
+               "Content-Type": "application/json" },
+    body: JSON.stringify({ email: row.email, password: row.password, data: { nama: row.nama } })
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!res.ok) {
+    const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ("Signup gagal (" + res.status + ")");
+    if (/already registered|already exists|user already/i.test(msg)) throw new Error("email sudah terdaftar, password lama tidak diubah");
+    if (/signups? (are )?disabled|signup.*disabled/i.test(msg)) throw new Error("pendaftaran email di server masih mati (Allow new users to sign up harus aktif)");
+    if (/rate limit|too many/i.test(msg)) throw new Error("kena batas percobaan server, tunggu lalu import ulang baris ini");
+    if (/password/i.test(msg)) throw new Error("password ditolak server: " + msg);
+    throw new Error(msg);
+  }
+  const user = (data && data.user) || data || {};
+  if (!user.id) throw new Error("server tidak mengembalikan ID akun baru");
+  if (Array.isArray(user.identities) && user.identities.length === 0) {
+    throw new Error("email sudah terdaftar, password lama tidak diubah");
+  }
+  return { id: user.id, confirmed: !!(user.email_confirmed_at || (data && data.session)) };
+}
+async function upsertImportedProfile(id, row, role) {
+  const patch = { nama: row.nama, email: row.email, role: role, kelas: row.kelas, jurusan: row.jurusan };
+  let saved = null;
+  for (let attempt = 0; attempt < 4 && !saved; attempt++) {
+    if (attempt) await new Promise(r => setTimeout(r, 450));
+    saved = await dbUpdate("profiles", id, patch).catch(() => null);
+  }
+  if (!saved) {
+    const rows = await api("/rest/v1/profiles?select=*&id=eq." + encodeURIComponent(id)).catch(() => []);
+    if (Array.isArray(rows) && rows[0]) saved = await dbUpdate("profiles", id, patch);
+  }
+  if (!saved) {
+    const data = await api("/rest/v1/profiles", {
+      method: "POST", headers: { "Prefer": "return=representation" },
+      body: Object.assign({ id: id }, patch)
+    });
+    saved = Array.isArray(data) ? data[0] : data;
+  }
+  if (saved) {
+    const i = DB.profiles.findIndex(p => p.id === saved.id);
+    if (i >= 0) DB.profiles[i] = saved; else DB.profiles.unshift(saved);
+  }
+  return saved;
+}
+async function runImport() {
+  if (importBusy) return;
+  const role = document.getElementById("importRole").value;
+  const validRows = importRows.filter(r => r.valid);
+  if (!validRows.length) { toast("Belum ada baris valid untuk diimport.", true); return; }
+  if (!confirm("Import " + validRows.length + " akun sebagai " + roleLabel(role) +
+               "? Akun langsung dibuat dengan password dari file/teks.")) return;
+  importBusy = true;
+  importResults = [];
+  const btn = document.getElementById("btnImport");
+  const resultBox = document.getElementById("importResult");
+  btn.disabled = true;
+  try {
+    for (let i = 0; i < validRows.length; i++) {
+      const row = validRows[i];
+      btn.textContent = "Mengimport " + (i + 1) + "/" + validRows.length + "…";
+      try {
+        if (!ONLINE) {
+          const profile = { id: uid(), email: row.email, nama: row.nama, role: role,
+                            kelas: row.kelas, jurusan: row.jurusan };
+          DB.profiles.unshift(profile);
+          demoSave();
+          importResults.push({ line: row.line, nama: row.nama, email: row.email, ok: true,
+            message: "akun CONTOH dibuat di Mode Demo (password tidak disimpan)" });
+        } else {
+          const created = await signupDirect(row);
+          try {
+            await upsertImportedProfile(created.id, row, role);
+          } catch (e) {
+            throw new Error("akun dibuat, tetapi profil gagal diatur (" + e.message + "). Atur role/kelas/jurusan di Kelola User");
+          }
+          importResults.push({ line: row.line, nama: row.nama, email: row.email, ok: true,
+            message: created.confirmed
+              ? "akun aktif, bisa langsung login"
+              : "akun dibuat tetapi menunggu konfirmasi email — matikan Confirm email di server agar bisa langsung login" });
+        }
+      } catch (e) {
+        importResults.push({ line: row.line, nama: row.nama, email: row.email, ok: false, message: e.message });
+      }
+      if (resultBox) resultBox.innerHTML = importResultsHTML();
+      if (ONLINE && i < validRows.length - 1) await new Promise(r => setTimeout(r, 350));
+    }
+  } finally {
+    // Password tidak disimpan/ditampilkan ulang setelah proses selesai.
+    importRows.forEach(r => { r.password = ""; });
+    importRows = [];
+    importBusy = false;
+    if (ONLINE) {
+      await loadOnline().catch(() => {});
+      const mine = DB.profiles.find(p => me && p.id === me.id);
+      if (mine) me = mine;
+    }
+    const ok = importResults.filter(r => r.ok).length;
+    toast("Import selesai: " + ok + " berhasil, " + (importResults.length - ok) + " gagal.", ok !== importResults.length);
+    renderApp();
+  }
+}
+function bindImport() {
+  const textEl = document.getElementById("importText");
+  const fileEl = document.getElementById("importFile");
+  const previewEl = document.getElementById("importPreview");
+  const btn = document.getElementById("btnImport");
+  if (!textEl || !btn) return;
+  const refresh = () => {
+    importRows = parseImportText(textEl.value);
+    previewEl.innerHTML = importPreviewHTML();
+    btn.disabled = importBusy || !importRows.some(r => r.valid);
+  };
+  textEl.addEventListener("input", refresh);
+  document.getElementById("btnImportPreview").addEventListener("click", refresh);
+  document.getElementById("btnImportTemplate").addEventListener("click", downloadImportTemplate);
+  fileEl.addEventListener("change", async () => {
+    const file = fileEl.files && fileEl.files[0];
+    if (!file) return;
+    if (!/\.(csv|txt|tsv)$/i.test(file.name)) {
+      toast("File harus CSV. Dari Excel: File → Save As → CSV UTF-8.", true);
+      fileEl.value = "";
+      return;
+    }
+    try {
+      textEl.value = await file.text();
+      refresh();
+      toast("File dibaca: " + importRows.length + " baris. Periksa pratinjau lalu klik Import.");
+    } catch (e) { toast("Gagal membaca file: " + e.message, true); }
+  });
+  btn.addEventListener("click", runImport);
+  refresh();
+}
+
 /* ============ Admin ============ */
 function viewAdmin() {
   const userRows = DB.profiles.map(p =>
@@ -1252,9 +1859,36 @@ function viewAdmin() {
     '<div class="actions"><button type="button" class="btn small danger" data-hapus-kelas="' + esc(k.id) + '">Hapus Kelas</button></div></div>'
   ).join("");
   app.innerHTML =
+    '<div class="card" style="margin-bottom:16px"><h2>Import Siswa / Guru</h2>' +
+    '<p class="muted small">Buat banyak akun sekaligus agar bisa <b>langsung login</b> dengan email + password dari file. ' +
+    "Unggah file <b>CSV</b> (dari Excel: File → Save As → CSV UTF-8) atau tempel teks langsung " +
+    "(boleh hasil salin dari Excel). Format kolom: <b>nama,email,password,kelas,jurusan</b> — baris judul (header) boleh ada, boleh tidak. " +
+    "Pemisah koma, titik koma, atau tab diterima. Jurusan: Multimedia atau Teknik Pemesinan.</p>" +
+    '<div class="item" style="margin-bottom:14px"><div class="meta">Contoh isi CSV</div>' +
+    '<pre style="margin:0;overflow:auto;font-size:.82rem">nama,email,password,kelas,jurusan\n' +
+    "Siswa Contoh 1,siswa.contoh1@sekolah.sch.id,ganti-password-ini,XI Multimedia 1,Multimedia\n" +
+    "Siswa Contoh 2,siswa.contoh2@sekolah.sch.id,ganti-password-ini,XI Teknik Pemesinan 1,Teknik Pemesinan</pre></div>" +
+    '<form id="formImport"><div class="row">' +
+    '<div class="field"><label for="importRole">Import sebagai</label>' +
+    '<select id="importRole"><option value="siswa" selected>Siswa</option><option value="guru">Guru</option></select></div>' +
+    '<div class="field"><label for="importFile">File CSV</label>' +
+    '<input id="importFile" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain"></div></div>' +
+    '<div class="field"><label for="importText">Atau tempel data di sini</label>' +
+    '<textarea id="importText" rows="7" autocomplete="off" spellcheck="false" ' +
+    'placeholder="nama,email,password,kelas,jurusan&#10;Nama Siswa,email@sekolah.sch.id,password-awal,XI Multimedia 1,Multimedia"></textarea></div>' +
+    '<div class="actions" style="margin-top:0">' +
+    '<button type="button" class="btn" id="btnImportTemplate">Unduh Template CSV</button>' +
+    '<button type="button" class="btn" id="btnImportPreview">Pratinjau</button>' +
+    '<button type="button" class="btn primary" id="btnImport" disabled>Import Sekarang</button></div>' +
+    '<p class="muted small">Password hanya dipakai saat import, tidak ditampilkan di pratinjau/laporan dan dikosongkan setelah proses selesai. ' +
+    "Email yang sudah terdaftar akan gagal dan password lamanya tidak diubah. " +
+    (ONLINE
+      ? "Agar akun bisa langsung login, di server <b>Allow new users to sign up</b> harus aktif dan <b>Confirm email</b> harus mati."
+      : "Mode Demo: akun contoh hanya tersimpan di perangkat ini dan password tidak disimpan.") + "</p>" +
+    '<div id="importPreview"></div><div id="importResult">' + importResultsHTML() + "</div></form></div>" +
     '<div class="card" style="margin-bottom:16px"><h2>Kelola User</h2>' +
     '<p class="muted small">Ubah peran (role), kelas, dan jurusan setiap user lalu klik Simpan. ' +
-    "Pembuatan akun login dilakukan admin melalui undangan email di dashboard server — lihat README. " +
+    "Akun baru bisa dibuat lewat Import Siswa / Guru di atas. " +
     "Guru perlu kelas terisi agar bisa melihat siswa kelasnya; siswa perlu kelas dan jurusan agar materi/kuis sesuai.</p>" +
     '<datalist id="daftarKelas">' + DB.kelas.map(k => '<option value="' + esc(k.nama) + '">').join("") + "</datalist>" +
     (userRows
@@ -1272,6 +1906,7 @@ function viewAdmin() {
     (kelasRows ? '<div class="list">' + kelasRows + "</div>" : '<div class="empty">Belum ada kelas. Tambahkan kelas pertama di atas.</div>') +
     "</div></div>";
 
+  bindImport();
   app.querySelectorAll("[data-simpan-user]").forEach(b => b.addEventListener("click", async () => {
     const tr = b.closest("[data-user-row]");
     const patch = {
